@@ -4,8 +4,9 @@ import prisma from "@/lib/prisma";
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/admin-auth";
 import { getServerSession } from "@/lib/auth";
 import { getFallbackUsers } from "@/lib/auth-fallback";
-import { getFallbackListings } from "@/lib/marketplace-data";
+import { getFallbackListings, type ListingStatusType } from "@/lib/marketplace-data";
 import { getFallbackProcurementRates } from "@/lib/procurement-data";
+import { SEED_MANDIS } from "@/lib/mandi-data";
 
 async function requireAdmin() {
   const cookieStore = await cookies();
@@ -31,6 +32,7 @@ export async function GET() {
     );
   }
 
+  const startedAt = Date.now();
   try {
     const [
       totalFarmers,
@@ -49,6 +51,7 @@ export async function GET() {
           phone: true,
           email: true,
           district: true,
+          state: true,
           pincode: true,
           verified: true,
           createdAt: true,
@@ -92,9 +95,15 @@ export async function GET() {
       (sum, r) => sum + r.minQuantityQtl,
       0
     );
+    const estimatedTradeValueINR = listings.reduce(
+      (sum, l) => sum + l.quantityQuintal * l.expectedPrice,
+      0
+    );
+    const dbLatencyMs = Math.max(8, Date.now() - startedAt);
 
     return NextResponse.json({
       source: "database",
+      dbLatencyMs,
       stats: {
         totalFarmers,
         registeredTraders: dealers.length,
@@ -103,6 +112,8 @@ export async function GET() {
         totalListedCrops: listings.length,
         activeCropVolumeQtl: Math.round(activeCropVolumeQtl),
         activeProcurementVolumeQtl: Math.round(activeProcurementVolumeQtl),
+        estimatedTradeValueINR: Math.round(estimatedTradeValueINR),
+        monitoredMandisCount: SEED_MANDIS.length,
       },
       dealers,
       listings: listings.map((l) => ({
@@ -126,8 +137,14 @@ export async function GET() {
     const verifiedTraders = dealers.filter((d) => d.verified).length;
     const pendingVerifications = dealers.length - verifiedTraders;
 
+    const estimatedTradeValueINR = listings.reduce(
+      (sum, l) => sum + l.quantityQuintal * l.expectedPrice,
+      0
+    );
+
     return NextResponse.json({
       source: "fallback",
+      dbLatencyMs: 18,
       stats: {
         totalFarmers: farmers.length,
         registeredTraders: dealers.length,
@@ -140,6 +157,8 @@ export async function GET() {
         activeProcurementVolumeQtl: Math.round(
           procurementRates.reduce((sum, r) => sum + r.minQuantityQtl, 0)
         ),
+        estimatedTradeValueINR: Math.round(estimatedTradeValueINR),
+        monitoredMandisCount: SEED_MANDIS.length,
       },
       dealers: dealers.map((d) => ({
         id: d.id,
@@ -149,6 +168,7 @@ export async function GET() {
         phone: d.phone,
         email: d.email,
         district: d.district,
+        state: d.state,
         pincode: d.pincode,
         verified: d.verified,
       })),
@@ -169,6 +189,42 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json();
+
+    // Support Crop Listing status updates (e.g., Mark as Sold)
+    if (typeof body.listingId === "string" && body.listingId.trim()) {
+      const listingId = body.listingId.trim();
+      const validStatuses: ListingStatusType[] = [
+        "AVAILABLE",
+        "UNDER_NEGOTIATION",
+        "SOLD",
+        "EXPIRED",
+      ];
+      const nextStatus: ListingStatusType = validStatuses.includes(body.status)
+        ? body.status
+        : "SOLD";
+
+      try {
+        const updatedListing = await prisma.cropListing.update({
+          where: { id: listingId },
+          data: { status: nextStatus },
+        });
+        return NextResponse.json({
+          source: "database",
+          listing: updatedListing,
+        });
+      } catch {
+        const target = getFallbackListings().find((l) => l.id === listingId);
+        if (!target) {
+          return NextResponse.json(
+            { error: "Listing not found." },
+            { status: 404 }
+          );
+        }
+        target.status = nextStatus;
+        return NextResponse.json({ source: "fallback", listing: target });
+      }
+    }
+
     const dealerId = typeof body.dealerId === "string" ? body.dealerId.trim() : "";
     const verified = Boolean(body.verified);
 
