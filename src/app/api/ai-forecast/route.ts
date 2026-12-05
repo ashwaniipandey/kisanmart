@@ -142,8 +142,14 @@ export async function POST(request: Request) {
         ? Math.round(daysAheadRaw)
         : 15;
 
-    const aiServiceUrl =
-      process.env.AI_SERVICE_URL || "http://127.0.0.1:8000/predict-price";
+    const rawBaseUrl =
+      process.env.ML_ENGINE_URL ||
+      process.env.AI_SERVICE_URL ||
+      "http://127.0.0.1:8000";
+    const normalizedBase = rawBaseUrl.replace(/\/+$/, "");
+    const aiServiceUrl = normalizedBase.endsWith("/predict-price")
+      ? normalizedBase
+      : `${normalizedBase}/predict-price`;
 
     try {
       const response = await fetch(aiServiceUrl, {
