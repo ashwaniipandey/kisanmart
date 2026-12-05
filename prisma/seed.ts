@@ -1,12 +1,18 @@
 import bcrypt from "bcryptjs";
 import {
-  BusinessType,
   ListingStatus,
   PriceTrend,
   PrismaClient,
   QualityGrade,
   UserRole,
 } from "@prisma/client";
+
+const BusinessType = {
+  MANDI_ARHTIYA: "MANDI_ARHTIYA",
+  MILL_OWNER: "MILL_OWNER",
+  GOLA_TRADER: "GOLA_TRADER",
+  CORPORATE: "CORPORATE",
+} as const;
 import {
   SEED_COMMODITIES,
   SEED_DAILY_PRICES,
