@@ -26,14 +26,14 @@ export default function HeroSection({
   ];
 
   return (
-    <section className="relative z-10 mx-auto max-w-6xl px-4 pt-32 pb-20 sm:px-6 lg:pt-36 lg:pb-28">
-      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+    <section className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 pt-32 pb-20 sm:px-6 lg:px-8 lg:pt-36 lg:pb-28">
+      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left Column: Headline & CTA */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col items-start text-left lg:col-span-6"
+          className="flex flex-col items-start text-left lg:col-span-7"
         >
           {/* Pill Badge */}
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.15)] backdrop-blur-md">
@@ -51,7 +51,7 @@ export default function HeroSection({
           </h1>
 
           {/* Subheadline */}
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
             {t.hero.subheadline}{" "}
             <span className="font-semibold text-emerald-300">
               {t.hero.subheadlineHighlight}
@@ -97,7 +97,7 @@ export default function HeroSection({
         </motion.div>
 
         {/* Right Column: 3D Mouse-Tracking Tilt Card */}
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-5">
           <MandiTiltCard
             selectedDistrict={selectedDistrict}
             onDistrictChange={onDistrictChange}

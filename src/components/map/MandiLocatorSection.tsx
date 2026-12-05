@@ -125,7 +125,7 @@ export default function MandiLocatorSection({
   return (
     <section
       id="locator"
-      className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24"
+      className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
       <div className="rounded-3xl border border-emerald-500/25 bg-slate-950/80 p-5 backdrop-blur-2xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_40px_rgba(16,185,129,0.1)] sm:p-8">
         {/* Header */}

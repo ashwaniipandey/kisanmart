@@ -182,7 +182,7 @@ export default function AdminConsoleClient({
 
   return (
     <div className="min-h-screen bg-[#020617] px-4 py-8 text-slate-100 sm:px-8">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto w-full max-w-7xl 2xl:max-w-[1440px]">
         {/* Top Executive Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-amber-500/30 bg-slate-950/90 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
           <div className="flex items-center gap-3.5">

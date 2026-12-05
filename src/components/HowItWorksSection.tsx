@@ -31,7 +31,7 @@ export default function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="relative z-10 mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28"
+      className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 py-20 sm:px-6 lg:px-8 lg:py-28"
     >
       {/* Section Header */}
       <motion.div

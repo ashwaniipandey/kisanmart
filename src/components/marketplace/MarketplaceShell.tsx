@@ -202,7 +202,7 @@ export default function MarketplaceShell() {
         <HowItWorksSection />
 
         {/* Marketplace View Switcher: Farmer Listings vs Dealer Procurement Rates */}
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 sm:px-6">
+        <div className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 pt-8 sm:px-6 lg:px-8">
           <div className="inline-flex w-full flex-wrap items-center justify-center gap-2 rounded-2xl border border-emerald-500/25 bg-slate-950/85 p-2 backdrop-blur-xl sm:w-auto">
             <button
               type="button"

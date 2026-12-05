@@ -183,7 +183,7 @@ export default function MandiTiltCard({
       : null;
 
   return (
-    <div id="live-mandis" className="relative mx-auto w-full max-w-xl [perspective:1200px]">
+    <div id="live-mandis" className="relative mx-auto w-full max-w-xl lg:ml-auto [perspective:1200px]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-br from-emerald-500/20 via-teal-500/10 to-cyan-500/10 blur-2xl"

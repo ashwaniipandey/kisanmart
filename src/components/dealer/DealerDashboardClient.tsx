@@ -185,7 +185,7 @@ export default function DealerDashboardClient({
       <HorizonCanvas />
       <Navbar />
 
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pt-28 pb-20 sm:px-6">
+      <main className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 pt-28 pb-20 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="mb-5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-emerald-300"

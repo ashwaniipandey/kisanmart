@@ -34,7 +34,7 @@ export default function VerifiedBuyersSection({
   return (
     <section
       id="buyers"
-      className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24"
+      className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
       {/* Header */}
       <div className="max-w-2xl">
@@ -58,7 +58,7 @@ export default function VerifiedBuyersSection({
           {t.buyers.loading}
         </div>
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {buyers.map((buyer, idx) => (
             <motion.div
               key={buyer.id}
