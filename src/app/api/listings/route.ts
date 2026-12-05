@@ -2,22 +2,39 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import {
   CropListingDTO,
+  ListingStatusType,
   QualityGradeType,
   addFallbackListing,
+  deleteFallbackListing,
   getFallbackListings,
+  updateFallbackListing,
 } from "@/lib/marketplace-data";
 
 const VALID_GRADES: QualityGradeType[] = ["GRADE_A", "GRADE_B", "GRADE_C"];
+const VALID_STATUSES: ListingStatusType[] = [
+  "AVAILABLE",
+  "UNDER_NEGOTIATION",
+  "SOLD",
+  "EXPIRED",
+];
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const crop = searchParams.get("crop")?.trim() || "";
   const district = searchParams.get("district")?.trim() || "";
+  const search = searchParams.get("search")?.trim().toLowerCase() || "";
+  const sort = searchParams.get("sort")?.trim() || "newest";
+  const statusFilter = searchParams.get("status")?.trim().toUpperCase() || "";
+
+  let source: "database" | "fallback" = "database";
+  let items: CropListingDTO[] = [];
 
   try {
     const listings = await prisma.cropListing.findMany({
       where: {
-        status: "ACTIVE",
+        status: VALID_STATUSES.includes(statusFilter as ListingStatusType)
+          ? (statusFilter as ListingStatusType)
+          : { not: "EXPIRED" },
         ...(crop && crop.toLowerCase() !== "all"
           ? { cropName: { equals: crop, mode: "insensitive" } }
           : {}),
@@ -28,7 +45,7 @@ export async function GET(request: Request) {
       orderBy: { createdAt: "desc" },
     });
 
-    const formatted: CropListingDTO[] = listings.map((item) => ({
+    items = listings.map((item) => ({
       id: item.id,
       farmerPhone: item.farmerPhone,
       farmerName: item.farmerName,
@@ -45,31 +62,48 @@ export async function GET(request: Request) {
       status: item.status,
       createdAt: item.createdAt.toISOString(),
     }));
-
-    return NextResponse.json({
-      source: "database",
-      listings: formatted,
-    });
   } catch {
-    // Graceful fallback when PostgreSQL is offline
-    let filtered = getFallbackListings().filter((item) => item.status === "ACTIVE");
+    source = "fallback";
+    items = getFallbackListings().filter((item) =>
+      VALID_STATUSES.includes(statusFilter as ListingStatusType)
+        ? item.status === statusFilter
+        : item.status !== "EXPIRED"
+    );
 
     if (crop && crop.toLowerCase() !== "all") {
-      filtered = filtered.filter(
+      items = items.filter(
         (item) => item.cropName.toLowerCase() === crop.toLowerCase()
       );
     }
     if (district && district.toLowerCase() !== "all") {
-      filtered = filtered.filter(
+      items = items.filter(
         (item) => item.district.toLowerCase() === district.toLowerCase()
       );
     }
-
-    return NextResponse.json({
-      source: "fallback",
-      listings: filtered,
-    });
   }
+
+  if (search) {
+    items = items.filter(
+      (item) =>
+        item.cropName.toLowerCase().includes(search) ||
+        item.farmerName.toLowerCase().includes(search) ||
+        item.village.toLowerCase().includes(search) ||
+        (item.variety?.toLowerCase().includes(search) ?? false)
+    );
+  }
+
+  if (sort === "price_asc") {
+    items.sort((a, b) => a.expectedPrice - b.expectedPrice);
+  } else if (sort === "qty_desc") {
+    items.sort((a, b) => b.quantityQuintal - a.quantityQuintal);
+  } else {
+    items.sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }
+
+  return NextResponse.json({ source, listings: items });
 }
 
 export async function POST(request: Request) {
@@ -160,7 +194,7 @@ export async function POST(request: Request) {
           district,
           state,
           pickupAvailable,
-          status: "ACTIVE",
+          status: "AVAILABLE",
         },
       });
 
@@ -201,7 +235,7 @@ export async function POST(request: Request) {
         district,
         state,
         pickupAvailable,
-        status: "ACTIVE",
+        status: "AVAILABLE",
         createdAt: new Date().toISOString(),
       };
 
@@ -215,6 +249,146 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { error: "Invalid request payload." },
+      { status: 400 }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const body = await request.json();
+    const id = typeof body.id === "string" ? body.id.trim() : "";
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "Listing id is required." },
+        { status: 400 }
+      );
+    }
+
+    const updates: Partial<
+      Pick<CropListingDTO, "status" | "expectedPrice" | "quantityQuintal">
+    > = {};
+
+    if (body.status !== undefined) {
+      if (!VALID_STATUSES.includes(body.status)) {
+        return NextResponse.json(
+          { error: `Invalid status. Allowed: ${VALID_STATUSES.join(", ")}` },
+          { status: 400 }
+        );
+      }
+      updates.status = body.status;
+    }
+
+    if (body.expectedPrice !== undefined) {
+      const price = Number(body.expectedPrice);
+      if (!Number.isFinite(price) || price <= 0) {
+        return NextResponse.json(
+          { error: "expectedPrice must be greater than 0." },
+          { status: 400 }
+        );
+      }
+      updates.expectedPrice = price;
+    }
+
+    if (body.quantityQuintal !== undefined) {
+      const qty = Number(body.quantityQuintal);
+      if (!Number.isFinite(qty) || qty <= 0) {
+        return NextResponse.json(
+          { error: "quantityQuintal must be greater than 0." },
+          { status: 400 }
+        );
+      }
+      updates.quantityQuintal = qty;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json(
+        { error: "No valid fields provided to update." },
+        { status: 400 }
+      );
+    }
+
+    try {
+      const updated = await prisma.cropListing.update({
+        where: { id },
+        data: updates,
+      });
+
+      const dto: CropListingDTO = {
+        id: updated.id,
+        farmerPhone: updated.farmerPhone,
+        farmerName: updated.farmerName,
+        cropName: updated.cropName,
+        variety: updated.variety,
+        quantityQuintal: updated.quantityQuintal,
+        expectedPrice: updated.expectedPrice,
+        quality: updated.quality,
+        harvestDate: updated.harvestDate ? updated.harvestDate.toISOString() : null,
+        village: updated.village,
+        district: updated.district,
+        state: updated.state,
+        pickupAvailable: updated.pickupAvailable,
+        status: updated.status,
+        createdAt: updated.createdAt.toISOString(),
+      };
+
+      return NextResponse.json({ source: "database", listing: dto });
+    } catch {
+      const fallbackUpdated = updateFallbackListing(id, updates);
+      if (!fallbackUpdated) {
+        return NextResponse.json(
+          { error: "Listing not found." },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({ source: "fallback", listing: fallbackUpdated });
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid update payload." },
+      { status: 400 }
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    let id = searchParams.get("id")?.trim() || "";
+
+    if (!id) {
+      try {
+        const body = await request.json();
+        id = typeof body.id === "string" ? body.id.trim() : "";
+      } catch {
+        // Ignore empty body
+      }
+    }
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "Listing id is required." },
+        { status: 400 }
+      );
+    }
+
+    try {
+      await prisma.cropListing.delete({ where: { id } });
+      return NextResponse.json({ source: "database", deletedId: id });
+    } catch {
+      const removed = deleteFallbackListing(id);
+      if (!removed) {
+        return NextResponse.json(
+          { error: "Listing not found." },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({ source: "fallback", deletedId: id });
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to delete listing." },
       { status: 400 }
     );
   }

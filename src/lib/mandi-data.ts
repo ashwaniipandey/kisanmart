@@ -1,5 +1,18 @@
 export const FREIGHT_BASE_LOADING_CHARGE = 600; // ₹600 flat loading/unloading
-export const FREIGHT_RATE_PER_QTL_KM = 2.0; // ₹2.0 per quintal per km
+export const FREIGHT_RATE_PER_QTL_KM = 2.0; // ₹2.0 per quintal per km (per 10 Qtl batch)
+
+export const SUPPORTED_DISTRICTS = [
+  "Varanasi",
+  "Chandauli",
+  "Mirzapur",
+  "Ghazipur",
+  "Jaunpur",
+  "Ballia",
+  "Sonbhadra",
+  "Buxar",
+] as const;
+
+export type SupportedDistrict = (typeof SUPPORTED_DISTRICTS)[number];
 
 export interface SeedCommodity {
   name: string;
@@ -73,8 +86,59 @@ export const SEED_MANDIS: SeedMandi[] = [
   },
 ];
 
+// Realistic road distance matrix (in km) from 8 UP/Bihar districts to regional Mandis
+const DISTRICT_ROAD_DISTANCES: Record<string, Record<string, number>> = {
+  varanasi: {
+    "Varanasi (Chandanpur Mandi)": 12,
+    "Chandauli Grain Mandi": 36,
+    "Mirzapur Krishi Mandi": 64,
+    "Ghazipur Mandi": 72,
+  },
+  chandauli: {
+    "Varanasi (Chandanpur Mandi)": 38,
+    "Chandauli Grain Mandi": 10,
+    "Mirzapur Krishi Mandi": 78,
+    "Ghazipur Mandi": 62,
+  },
+  mirzapur: {
+    "Varanasi (Chandanpur Mandi)": 64,
+    "Chandauli Grain Mandi": 76,
+    "Mirzapur Krishi Mandi": 11,
+    "Ghazipur Mandi": 124,
+  },
+  ghazipur: {
+    "Varanasi (Chandanpur Mandi)": 72,
+    "Chandauli Grain Mandi": 60,
+    "Mirzapur Krishi Mandi": 122,
+    "Ghazipur Mandi": 10,
+  },
+  jaunpur: {
+    "Varanasi (Chandanpur Mandi)": 58,
+    "Chandauli Grain Mandi": 86,
+    "Mirzapur Krishi Mandi": 92,
+    "Ghazipur Mandi": 84,
+  },
+  ballia: {
+    "Varanasi (Chandanpur Mandi)": 136,
+    "Chandauli Grain Mandi": 122,
+    "Mirzapur Krishi Mandi": 188,
+    "Ghazipur Mandi": 68,
+  },
+  sonbhadra: {
+    "Varanasi (Chandanpur Mandi)": 96,
+    "Chandauli Grain Mandi": 92,
+    "Mirzapur Krishi Mandi": 82,
+    "Ghazipur Mandi": 148,
+  },
+  buxar: {
+    "Varanasi (Chandanpur Mandi)": 114,
+    "Chandauli Grain Mandi": 82,
+    "Mirzapur Krishi Mandi": 142,
+    "Ghazipur Mandi": 46,
+  },
+};
+
 export const SEED_DAILY_PRICES: SeedPriceEntry[] = [
-  // Wheat (Base Modal: Varanasi ₹2,420, Chandauli ₹2,580, Mirzapur ₹2,690, Ghazipur ₹2,510)
   {
     mandiName: "Varanasi (Chandanpur Mandi)",
     commodityName: "Wheat",
@@ -103,8 +167,6 @@ export const SEED_DAILY_PRICES: SeedPriceEntry[] = [
     minPrice: 2440,
     maxPrice: 2575,
   },
-
-  // Paddy
   {
     mandiName: "Varanasi (Chandanpur Mandi)",
     commodityName: "Paddy",
@@ -133,8 +195,6 @@ export const SEED_DAILY_PRICES: SeedPriceEntry[] = [
     minPrice: 2840,
     maxPrice: 2990,
   },
-
-  // Mustard
   {
     mandiName: "Varanasi (Chandanpur Mandi)",
     commodityName: "Mustard",
@@ -180,7 +240,7 @@ export const SEED_PREDICTIONS: SeedPredictionEntry[] = [
     predictedPrice: 2560,
     trend: "STABLE",
     confidenceScore: 0.82,
-    advisoryText: "Steady arrivals expected; factor ₹2/Qtl/km freight before dispatch.",
+    advisoryText: "Steady arrivals expected; factor freight before dispatch.",
   },
   {
     mandiName: "Mirzapur Krishi Mandi",
@@ -196,7 +256,7 @@ export const SEED_PREDICTIONS: SeedPredictionEntry[] = [
     predictedPrice: 2525,
     trend: "UPWARD",
     confidenceScore: 0.76,
-    advisoryText: "Moderate upward drift, but 72 km haul erodes margin on medium loads.",
+    advisoryText: "Moderate upward drift, but long haul erodes margin on medium loads.",
   },
 ];
 
@@ -205,6 +265,10 @@ const DISTRICT_COORDS: Record<string, { lat: number; lng: number }> = {
   chandauli: { lat: 25.2604, lng: 83.2645 },
   mirzapur: { lat: 25.1337, lng: 82.5644 },
   ghazipur: { lat: 25.5878, lng: 83.5783 },
+  jaunpur: { lat: 25.7464, lng: 82.6837 },
+  ballia: { lat: 25.758, lng: 84.1487 },
+  sonbhadra: { lat: 24.685, lng: 83.068 },
+  buxar: { lat: 25.5647, lng: 83.9777 },
 };
 
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -222,15 +286,14 @@ export function getDistanceKmForMandi(
   mandi: { name: string; latitude: number; longitude: number },
   userDistrict?: string
 ): number {
-  const normalizedDistrict = userDistrict?.trim().toLowerCase();
+  const normalizedDistrict = (userDistrict?.trim() || "varanasi").toLowerCase();
 
-  // Default / Varanasi farm origin uses the canonical benchmark distances
-  if (!normalizedDistrict || normalizedDistrict === "varanasi") {
-    const match = SEED_MANDIS.find((m) => m.name === mandi.name);
-    if (match) return match.baseDistanceKm;
+  const roadMap = DISTRICT_ROAD_DISTANCES[normalizedDistrict];
+  if (roadMap && typeof roadMap[mandi.name] === "number") {
+    return roadMap[mandi.name];
   }
 
-  if (normalizedDistrict && DISTRICT_COORDS[normalizedDistrict]) {
+  if (DISTRICT_COORDS[normalizedDistrict]) {
     const origin = DISTRICT_COORDS[normalizedDistrict];
     const straightKm = haversineKm(
       origin.lat,
@@ -238,7 +301,6 @@ export function getDistanceKmForMandi(
       mandi.latitude,
       mandi.longitude
     );
-    // Apply 1.2x road factor and minimum 10 km local haul
     return Math.max(10, Math.round(straightKm * 1.2));
   }
 

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
+import { SUPPORTED_DISTRICTS } from "@/lib/mandi-data";
 import type { CropListingDTO, QualityGradeType } from "@/lib/marketplace-data";
 
 interface CreateListingModalProps {
@@ -24,8 +25,8 @@ interface CreateListingModalProps {
   onListingCreated: (listing: CropListingDTO) => void;
 }
 
-const CROPS = ["Wheat", "Paddy", "Mustard"];
-const DISTRICTS = ["Varanasi", "Chandauli", "Mirzapur", "Ghazipur"];
+const CROPS = ["Wheat", "Paddy", "Mustard", "Pulses"];
+const DISTRICTS = SUPPORTED_DISTRICTS;
 const GRADES: { value: QualityGradeType; label: string; hint: string }[] = [
   { value: "GRADE_A", label: "Grade A", hint: "FAQ / Premium Clean" },
   { value: "GRADE_B", label: "Grade B", hint: "Standard Fair Quality" },
@@ -196,7 +197,7 @@ export default function CreateListingModal({
                     <label className="mb-1.5 block text-xs font-medium text-slate-300">
                       {t.modal.selectCrop}
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {CROPS.map((c) => (
                         <button
                           key={c}
@@ -276,7 +277,7 @@ export default function CreateListingModal({
                     <label className="mb-1.5 block text-xs font-medium text-slate-300">
                       {t.modal.qualityGrade}
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {GRADES.map((g) => (
                         <button
                           key={g.value}

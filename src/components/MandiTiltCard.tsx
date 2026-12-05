@@ -18,11 +18,16 @@ import {
   Wheat,
   Loader2,
   SlidersHorizontal,
+  Fuel,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import {
+  SUPPORTED_DISTRICTS,
+  type SupportedDistrict,
+} from "@/lib/mandi-data";
 
 type CropOption = "Wheat" | "Paddy" | "Mustard";
-type DistrictOption = "Varanasi" | "Chandauli" | "Mirzapur" | "Ghazipur";
+type DistrictOption = SupportedDistrict;
 
 interface MandiResult {
   mandiId: string;
@@ -65,12 +70,7 @@ const CROP_OPTIONS: { id: CropOption; label: string; hindi: string }[] = [
   { id: "Mustard", label: "Mustard", hindi: "सरसों" },
 ];
 
-const DISTRICT_OPTIONS: DistrictOption[] = [
-  "Varanasi",
-  "Chandauli",
-  "Mirzapur",
-  "Ghazipur",
-];
+const DISTRICT_OPTIONS = SUPPORTED_DISTRICTS;
 
 const QUICK_QUANTITIES = [20, 50, 100, 200];
 
@@ -85,6 +85,7 @@ export default function MandiTiltCard() {
   const [selectedCrop, setSelectedCrop] = useState<CropOption>("Wheat");
   const [quantityInput, setQuantityInput] = useState<string>("50");
   const [userDistrict, setUserDistrict] = useState<DistrictOption>("Varanasi");
+  const [dieselPeak, setDieselPeak] = useState<boolean>(false);
   const [data, setData] = useState<CalculateResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -122,6 +123,7 @@ export default function MandiTiltCard() {
             cropName: selectedCrop,
             quantityQtl: parsedQty,
             userDistrict,
+            dieselMultiplier: dieselPeak ? 1.2 : 1.0,
           }),
           signal: controller.signal,
         });
@@ -145,7 +147,7 @@ export default function MandiTiltCard() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [selectedCrop, quantityInput, userDistrict]);
+  }, [selectedCrop, quantityInput, userDistrict, dieselPeak]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = cardRef.current?.getBoundingClientRect();
@@ -225,7 +227,7 @@ export default function MandiTiltCard() {
 
           {/* Interactive Controls: Crop, Quantity & District */}
           <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/60 p-3 sm:grid-cols-12">
-            {/* Crop Pills */}
+            {/* Crop Pills + Diesel Multiplier Toggle */}
             <div className="sm:col-span-12 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 {CROP_OPTIONS.map((crop) => {
@@ -250,6 +252,25 @@ export default function MandiTiltCard() {
                   );
                 })}
               </div>
+
+              <button
+                type="button"
+                onClick={() => setDieselPeak((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-all ${
+                  dieselPeak
+                    ? "border-amber-400/50 bg-amber-500/20 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.2)]"
+                    : "border-slate-800 bg-slate-950/70 text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <Fuel className="h-3.5 w-3.5" />
+                {dieselPeak
+                  ? lang === "hi"
+                    ? "डीजल: 1.2x (तेज़ी)"
+                    : "Diesel: 1.2x Peak"
+                  : lang === "hi"
+                    ? "डीजल: 1.0x (सामान्य)"
+                    : "Diesel: 1.0x Std"}
+              </button>
             </div>
 
             {/* Quantity Input */}

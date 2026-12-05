@@ -14,6 +14,7 @@ export interface CalculateRequestBody {
   cropName: string;
   quantityQtl: number;
   userDistrict?: string;
+  dieselMultiplier?: number;
 }
 
 export interface MandiCalculationResult {
@@ -66,6 +67,11 @@ export async function POST(request: Request) {
       typeof body.userDistrict === "string" && body.userDistrict.trim().length > 0
         ? body.userDistrict.trim()
         : "Varanasi";
+    const rawMultiplier = Number(body.dieselMultiplier);
+    const dieselMultiplier =
+      Number.isFinite(rawMultiplier) && rawMultiplier >= 0.8 && rawMultiplier <= 2.0
+        ? rawMultiplier
+        : 1.0;
 
     if (!cropName) {
       return NextResponse.json(
@@ -200,7 +206,7 @@ export async function POST(request: Request) {
       );
       const baseLoadingCharge = FREIGHT_BASE_LOADING_CHARGE;
       const variableTransportCost = Math.round(
-        distanceKm * FREIGHT_RATE_PER_QTL_KM * quantityQtl
+        distanceKm * FREIGHT_RATE_PER_QTL_KM * (quantityQtl / 10) * dieselMultiplier
       );
       const transportCost = baseLoadingCharge + variableTransportCost;
       const grossRevenue = Math.round(quantityQtl * row.modalPrice);
@@ -243,9 +249,11 @@ export async function POST(request: Request) {
       },
       quantityQtl,
       userDistrict,
+      dieselMultiplier,
       formula: {
         baseLoadingCharge: FREIGHT_BASE_LOADING_CHARGE,
         ratePerQtlKm: FREIGHT_RATE_PER_QTL_KM,
+        dieselMultiplier,
       },
       summary: {
         bestMandiName: bestMandi?.mandiName ?? null,
