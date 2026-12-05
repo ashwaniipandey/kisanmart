@@ -353,185 +353,185 @@ export default function CropListingFeed({
                   duration: 0.4,
                   delay: Math.min(idx * 0.05, 0.2),
                 }}
-                className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-800/90 bg-slate-950/75 backdrop-blur-xl transition-all duration-300 hover:border-emerald-500/40 hover:shadow-[0_0_32px_rgba(16,185,129,0.12)]"
+                className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-800/90 bg-slate-950/80 backdrop-blur-xl transition-all duration-300 hover:border-emerald-500/40 hover:shadow-[0_0_32px_rgba(16,185,129,0.12)]"
               >
-                <div>
-                  {/* Crop Photo Banner */}
-                  <button
-                    type="button"
-                    onClick={() => setLightboxListing(listing)}
-                    className="relative block h-40 w-full overflow-hidden border-b border-slate-800/80 bg-gradient-to-br from-emerald-950/70 via-slate-900 to-teal-950/50 text-left"
-                  >
-                    {listing.imageUrl ? (
-                      <>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={listing.imageUrl}
-                          alt={`${listing.cropName} by ${listing.farmerName}`}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
-                      </>
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-emerald-400/70">
-                        <Wheat className="h-9 w-9" />
-                        <span className="text-[11px] font-semibold uppercase tracking-widest text-emerald-300/80">
-                          {listing.cropName} • {listing.quality.replace("_", " ")}
-                        </span>
-                      </div>
-                    )}
-
-                    <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2 py-1 text-[10px] font-semibold text-slate-200 backdrop-blur-md">
-                      <ZoomIn className="h-3 w-3 text-emerald-400" />
-                      Inspect
-                    </span>
-                  </button>
-
-                  <div className="p-5 pb-0">
-                    {/* Top Badges */}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-                        <Wheat className="h-3.5 w-3.5" />
-                        {listing.cropName}
+                {/* Top: Clean Non-Overlapping Crop Image Banner */}
+                <button
+                  type="button"
+                  onClick={() => setLightboxListing(listing)}
+                  className="relative block h-44 w-full shrink-0 overflow-hidden rounded-t-2xl border-b border-slate-800/80 bg-slate-900/60 text-left"
+                >
+                  {listing.imageUrl ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={listing.imageUrl}
+                        alt={`${listing.cropName} by ${listing.farmerName}`}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+                    </>
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-emerald-950/70 via-slate-900 to-teal-950/50 text-emerald-400/75">
+                      <Wheat className="h-9 w-9" />
+                      <span className="text-[11px] font-semibold uppercase tracking-widest text-emerald-300/85">
+                        {listing.cropName} • {listing.quality.replace("_", " ")}
                       </span>
-                      <div className="flex items-center gap-1.5">
-                        <StatusBadge
-                          status={listing.status}
-                          labels={{
-                            available: t.marketplace.statusAvailable,
-                            negotiation: t.marketplace.statusNegotiation,
-                            sold: t.marketplace.statusSold,
-                          }}
-                        />
-                        <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-teal-300">
-                          {listing.quality.replace("_", " ")}
-                        </span>
-                      </div>
                     </div>
+                  )}
 
-                    {/* Variety & Farmer */}
-                    <div className="mt-4">
-                      <h3 className="text-lg font-bold text-white">
-                        {listing.variety || `${listing.cropName} Harvest`}
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-400">
-                        {t.marketplace.listedBy}{" "}
-                        <span className="font-semibold text-slate-200">
-                          {listing.farmerName}
+                  <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 text-[10px] font-semibold text-slate-200 backdrop-blur-md">
+                    <ZoomIn className="h-3 w-3 text-emerald-400" />
+                    Inspect
+                  </span>
+                </button>
+
+                {/* Middle: Content Body */}
+                <div className="flex flex-1 flex-col gap-3.5 p-5">
+                  {/* Badges Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+                      <Wheat className="h-3.5 w-3.5" />
+                      {listing.cropName}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusBadge
+                        status={listing.status}
+                        labels={{
+                          available: t.marketplace.statusAvailable,
+                          negotiation: t.marketplace.statusNegotiation,
+                          sold: t.marketplace.statusSold,
+                        }}
+                      />
+                      <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-teal-300">
+                        {listing.quality.replace("_", " ")}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Title & Farmer Meta */}
+                  <div>
+                    <h3 className="text-lg font-bold leading-snug text-white">
+                      {listing.variety || `${listing.cropName} Harvest`}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {t.marketplace.listedBy}{" "}
+                      <span className="font-semibold text-slate-200">
+                        {listing.farmerName}
+                      </span>{" "}
+                      • {listing.village}, {listing.district}
+                    </p>
+                  </div>
+
+                  {/* Metrics Box */}
+                  <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-800/80 bg-slate-900/75 p-3.5">
+                    <div>
+                      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                        {t.marketplace.expectedPrice}
+                      </p>
+                      <p className="mt-0.5 flex items-center font-mono text-xl font-extrabold text-emerald-400">
+                        <IndianRupee className="h-4 w-4" />
+                        {formatINR(listing.expectedPrice)}
+                        <span className="ml-0.5 text-[11px] font-normal text-slate-400">
+                          /Qtl
                         </span>
                       </p>
                     </div>
-
-                    {/* Price & Quantity Box */}
-                    <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-800/80 bg-slate-900/60 p-3">
-                      <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                          {t.marketplace.expectedPrice}
-                        </p>
-                        <p className="mt-0.5 flex items-center font-mono text-base font-bold text-emerald-400">
-                          <IndianRupee className="h-3.5 w-3.5" />
-                          {formatINR(listing.expectedPrice)}
-                          <span className="ml-0.5 text-[11px] font-normal text-slate-400">
-                            /Qtl
-                          </span>
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                          {t.marketplace.availableQty}
-                        </p>
-                        <p className="mt-0.5 flex items-center gap-1 font-mono text-base font-bold text-white">
-                          <PackageCheck className="h-3.5 w-3.5 text-teal-400" />
-                          {listing.quantityQuintal} Qtl
-                        </p>
-                      </div>
+                    <div>
+                      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                        {t.marketplace.availableQty}
+                      </p>
+                      <p className="mt-0.5 flex items-center gap-1 font-mono text-lg font-bold text-white">
+                        <PackageCheck className="h-4 w-4 text-teal-400" />
+                        {listing.quantityQuintal} Qtl
+                      </p>
                     </div>
+                  </div>
 
-                    {/* Location & Pickup */}
-                    <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-emerald-400" />
-                        {listing.village}, {listing.district}
+                  {/* Location & Pickup */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+                      {listing.village}, {listing.district}
+                    </span>
+                    {listing.pickupAvailable && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-300">
+                        <Truck className="h-3.5 w-3.5" />
+                        {t.marketplace.farmPickup}
                       </span>
-                      {listing.pickupAvailable && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-300">
-                          <Truck className="h-3.5 w-3.5" />
-                          {t.marketplace.farmPickup}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Manage Mode Inline Controls */}
-                    {manageMode && (
-                      <div className="mt-4 flex flex-col gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-950/20 p-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <select
-                            aria-label="Listing status"
-                            value={listing.status}
-                            onChange={(e) =>
-                              onUpdateListing(listing.id, {
-                                status: e.target.value as ListingStatusType,
-                              })
-                            }
-                            className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-white outline-none focus:border-emerald-400"
-                          >
-                            <option value="AVAILABLE">
-                              {t.marketplace.statusAvailable}
-                            </option>
-                            <option value="UNDER_NEGOTIATION">
-                              {t.marketplace.statusNegotiation}
-                            </option>
-                            <option value="SOLD">
-                              {t.marketplace.statusSold}
-                            </option>
-                          </select>
-
-                          <button
-                            type="button"
-                            onClick={() => onDeleteListing(listing.id)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500 hover:text-white"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            {t.marketplace.removeListing}
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            min={100}
-                            value={draftPrice}
-                            onChange={(e) =>
-                              setPriceDrafts((prev) => ({
-                                ...prev,
-                                [listing.id]: e.target.value,
-                              }))
-                            }
-                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white outline-none focus:border-emerald-400"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const parsed = Number(draftPrice);
-                              if (Number.isFinite(parsed) && parsed > 0) {
-                                onUpdateListing(listing.id, {
-                                  expectedPrice: parsed,
-                                });
-                              }
-                            }}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950"
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                            {t.marketplace.savePrice}
-                          </button>
-                        </div>
-                      </div>
                     )}
                   </div>
+
+                  {/* Manage Mode Inline Controls */}
+                  {manageMode && (
+                    <div className="flex flex-col gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-950/20 p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <select
+                          aria-label="Listing status"
+                          value={listing.status}
+                          onChange={(e) =>
+                            onUpdateListing(listing.id, {
+                              status: e.target.value as ListingStatusType,
+                            })
+                          }
+                          className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-white outline-none focus:border-emerald-400"
+                        >
+                          <option value="AVAILABLE">
+                            {t.marketplace.statusAvailable}
+                          </option>
+                          <option value="UNDER_NEGOTIATION">
+                            {t.marketplace.statusNegotiation}
+                          </option>
+                          <option value="SOLD">
+                            {t.marketplace.statusSold}
+                          </option>
+                        </select>
+
+                        <button
+                          type="button"
+                          onClick={() => onDeleteListing(listing.id)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500 hover:text-white"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          {t.marketplace.removeListing}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min={100}
+                          value={draftPrice}
+                          onChange={(e) =>
+                            setPriceDrafts((prev) => ({
+                              ...prev,
+                              [listing.id]: e.target.value,
+                            }))
+                          }
+                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white outline-none focus:border-emerald-400"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const parsed = Number(draftPrice);
+                            if (Number.isFinite(parsed) && parsed > 0) {
+                              onUpdateListing(listing.id, {
+                                expectedPrice: parsed,
+                              });
+                            }
+                          }}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950"
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          {t.marketplace.savePrice}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                {/* Action Buttons */}
-                <div className="p-5 pt-4">
+                {/* Bottom: Action Buttons */}
+                <div className="px-5 pb-5 pt-0">
                   <div className="grid grid-cols-2 gap-2.5 border-t border-slate-800/80 pt-4">
                     <a
                       href={`tel:${listing.farmerPhone}`}
@@ -546,7 +546,7 @@ export default function CropListingFeed({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => toast.success(t.toasts.whatsapp)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-2.5 text-xs font-semibold text-emerald-300 transition-all hover:bg-emerald-500 hover:text-slate-950"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/20 px-3 py-2.5 text-xs font-semibold text-emerald-300 transition-all hover:bg-emerald-500 hover:text-slate-950"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       {t.marketplace.whatsapp}

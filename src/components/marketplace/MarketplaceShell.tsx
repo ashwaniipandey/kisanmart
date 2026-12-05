@@ -13,6 +13,8 @@ import CropListingFeed, {
 } from "@/components/marketplace/CropListingFeed";
 import ProcurementRatesFeed from "@/components/marketplace/ProcurementRatesFeed";
 import VerifiedBuyersSection from "@/components/marketplace/VerifiedBuyersSection";
+import RoleShowcaseSection from "@/components/RoleShowcaseSection";
+import TacticalCTABanner from "@/components/TacticalCTABanner";
 import CreateListingModal from "@/components/marketplace/CreateListingModal";
 import Footer from "@/components/Footer";
 import type { SupportedDistrict } from "@/lib/mandi-data";
@@ -190,6 +192,15 @@ export default function MarketplaceShell() {
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#020617] text-slate-100">
       <HorizonCanvas />
+      {/* Agri-Radar Concentric Rings & Tactical Crosshair Overlay */}
+      <div
+        aria-hidden="true"
+        className="agri-radar-overlay pointer-events-none fixed inset-0 z-[1] overflow-hidden"
+      >
+        <div className="agri-radar-ring absolute top-[18%] left-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+        <div className="agri-radar-ring absolute top-[18%] left-1/2 h-[860px] w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
+        <div className="agri-radar-ring absolute top-[18%] left-1/2 h-[1240px] w-[1240px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-40" />
+      </div>
       <Navbar onSellCropClick={() => setIsModalOpen(true)} />
       <main className="w-full">
         <HeroSection
@@ -261,6 +272,8 @@ export default function MarketplaceShell() {
           </div>
         )}
         <VerifiedBuyersSection buyers={buyers} loading={buyersLoading} />
+        <RoleShowcaseSection onSellCropClick={() => setIsModalOpen(true)} />
+        <TacticalCTABanner />
       </main>
       <Footer />
 
