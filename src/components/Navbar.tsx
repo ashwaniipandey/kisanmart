@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
@@ -13,31 +13,165 @@ import {
   LogIn,
   LogOut,
   UserCheck,
+  Sun,
+  Moon,
+  Leaf,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 
 interface NavbarProps {
   onSellCropClick?: () => void;
 }
+
+type NavSectionId =
+  | "live-mandis"
+  | "ai-forecast"
+  | "marketplace"
+  | "market-trends";
 
 export default function Navbar({ onSellCropClick }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const { lang, setLang, t } = useLanguage();
   const { user, loading: authLoading, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
+  const [activeNav, setActiveNav] = useState<NavSectionId>(
+    pathname === "/market-trends" ? "market-trends" : "live-mandis"
+  );
+  const scrollLockUntilRef = useRef<number>(0);
 
-  const navLinks = [
-    { label: t.nav.liveMandis, href: "/#live-mandis", match: "/" },
-    { label: t.nav.aiForecast, href: "/#ai-forecast", match: "#ai" },
-    { label: t.nav.marketplace, href: "/#marketplace", match: "#mkt" },
+  const navLinks: {
+    id: NavSectionId;
+    label: string;
+    href: string;
+    targetId?: string;
+  }[] = [
     {
+      id: "live-mandis",
+      label: t.nav.liveMandis,
+      href: "/#live-mandis",
+      targetId: "live-mandis",
+    },
+    {
+      id: "ai-forecast",
+      label: t.nav.aiForecast,
+      href: "/#ai-forecast",
+      targetId: "ai-forecast",
+    },
+    {
+      id: "marketplace",
+      label: t.nav.marketplace,
+      href: "/#marketplace",
+      targetId: "marketplace",
+    },
+    {
+      id: "market-trends",
       label: lang === "hi" ? "बाज़ार मूल्य रुझान" : "Market Trends",
       href: "/market-trends",
-      match: "/market-trends",
     },
   ];
+
+  useEffect(() => {
+    if (pathname === "/market-trends") {
+      setActiveNav("market-trends");
+      return;
+    }
+
+    const syncFromHash = () => {
+      const hash = window.location.hash.replace("#", "");
+      if (hash === "ai-forecast") {
+        setActiveNav("ai-forecast");
+      } else if (hash === "marketplace") {
+        setActiveNav("marketplace");
+      } else if (hash === "live-mandis" || hash === "hero") {
+        setActiveNav("live-mandis");
+      } else if (pathname === "/") {
+        setActiveNav("live-mandis");
+      }
+    };
+
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    const sectionIds: Exclude<NavSectionId, "market-trends">[] = [
+      "live-mandis",
+      "ai-forecast",
+      "marketplace",
+    ];
+
+    const updateActiveByScroll = () => {
+      if (Date.now() < scrollLockUntilRef.current) return;
+
+      const offset = 160;
+      let current: NavSectionId = "live-mandis";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= offset) {
+          current = id;
+        }
+      }
+      setActiveNav(current);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < scrollLockUntilRef.current) return;
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) =>
+              Math.abs(a.boundingClientRect.top) -
+              Math.abs(b.boundingClientRect.top)
+          );
+        if (visible.length > 0) {
+          const id = visible[0].target.id as NavSectionId;
+          if (sectionIds.includes(id as Exclude<NavSectionId, "market-trends">)) {
+            setActiveNav(id);
+          }
+        }
+      },
+      { rootMargin: "-20% 0px -55% 0px", threshold: [0, 0.15, 0.4] }
+    );
+
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    window.addEventListener("scroll", updateActiveByScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateActiveByScroll);
+    };
+  }, [pathname]);
+
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    link: (typeof navLinks)[number]
+  ) => {
+    setMobileOpen(false);
+    if (link.targetId && pathname === "/") {
+      e.preventDefault();
+      scrollLockUntilRef.current = Date.now() + 750;
+      setActiveNav(link.id);
+      window.history.pushState(null, "", link.href);
+      document
+        .getElementById(link.targetId)
+        ?.scrollIntoView({ behavior: "smooth" });
+    } else if (link.id === "market-trends") {
+      setActiveNav("market-trends");
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -58,7 +192,7 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
       initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed top-0 right-0 left-0 z-50 border-b border-[#E8E2D5] bg-[#FBF9F4]/90 backdrop-blur-md"
+      className="fixed top-0 right-0 left-0 z-50 border-b border-[#E8E2D5] bg-[#FBF9F4]/90 backdrop-blur-md transition-colors duration-300 dark:border-[#1C2C20] dark:bg-[#080E0A]/90"
     >
       <nav className="mx-auto flex w-full max-w-[1536px] items-center justify-between gap-4 px-6 py-3.5 lg:px-12">
         {/* Brand */}
@@ -79,24 +213,19 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
         {/* Desktop Nav Links */}
         <div className="hidden items-center gap-6 lg:flex">
           {navLinks.map((link) => {
-            const isActive =
-              link.match === "/market-trends"
-                ? pathname === "/market-trends"
-                : link.match === "/" && pathname === "/";
+            const isActive = activeNav === link.id;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative py-1.5 text-sm font-medium transition-colors duration-500 ${
+                onClick={(e) => handleNavClick(e, link)}
+                className={`border-b-2 py-1.5 text-sm transition-colors duration-300 ${
                   isActive
-                    ? "text-[#4D7055] font-semibold"
-                    : "text-[#5C665D] hover:text-[#1C271E]"
+                    ? "border-[#4D7055] font-semibold text-[#4D7055] dark:border-[#34D399] dark:text-[#34D399]"
+                    : "border-transparent font-medium text-[#5C665D] hover:text-[#1C271E] dark:text-[#94A398] dark:hover:text-[#F1F5F2]"
                 }`}
               >
                 {link.label}
-                {isActive && (
-                  <span className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#4D7055]" />
-                )}
               </Link>
             );
           })}
@@ -104,6 +233,30 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
 
         {/* Desktop Controls */}
         <div className="hidden items-center gap-2.5 md:flex">
+          {/* 3D Animated Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            title={isDark ? "Light Mode" : "Dark Mode"}
+            className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-[#E8E2D5] bg-[#F5F1E8] p-2.5 shadow-sm transition-all duration-300 hover:scale-105 active:scale-95 dark:border-[#1C2C20] dark:bg-[#131E17]"
+          >
+            <span
+              className={`relative flex h-5 w-5 items-center justify-center transition-transform duration-500 ease-out ${
+                isDark ? "rotate-180" : "rotate-0"
+              }`}
+            >
+              {isDark ? (
+                <span className="relative inline-flex items-center justify-center text-[#34D399] drop-shadow-[0_0_8px_rgba(52,211,153,0.6)]">
+                  <Moon className="h-4 w-4" />
+                  <Leaf className="absolute -top-1 -right-1.5 h-2.5 w-2.5 text-[#10B981]" />
+                </span>
+              ) : (
+                <Sun className="h-4 w-4 text-[#C08436]" />
+              )}
+            </span>
+          </button>
+
           {/* Language Toggle Pill */}
           <div
             role="group"
@@ -189,6 +342,21 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
         <div className="flex items-center gap-2 md:hidden">
           <button
             type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[#E8E2D5] bg-[#F5F1E8] p-2 shadow-sm transition-all duration-300 hover:scale-105 active:scale-95 dark:border-[#1C2C20] dark:bg-[#131E17]"
+          >
+            <span
+              className={`inline-flex items-center justify-center transition-transform duration-500 ease-out ${
+                isDark ? "rotate-180 text-[#34D399]" : "rotate-0 text-[#C08436]"
+              }`}
+            >
+              {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setLang(lang === "en" ? "hi" : "en")}
             className="inline-flex items-center gap-1 rounded-full border border-[#E8E2D5] bg-[#F5F1E8] px-2.5 py-1.5 text-xs font-semibold text-[#4D7055]"
           >
@@ -211,16 +379,23 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
       {mobileOpen && (
         <div className="border-t border-[#E8E2D5] bg-[#FBF9F4] px-6 py-4 md:hidden">
           <div className="flex flex-col gap-2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-[#5C665D] transition-colors hover:bg-[#F3EFE6] hover:text-[#1C271E]"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = activeNav === link.id;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link)}
+                  className={`rounded-xl px-3 py-2 text-sm transition-colors ${
+                    isActive
+                      ? "bg-[#EAF1EC] font-semibold text-[#4D7055] dark:bg-[#121F16] dark:text-[#34D399]"
+                      : "font-medium text-[#5C665D] hover:bg-[#F3EFE6] hover:text-[#1C271E] dark:text-[#94A398] dark:hover:bg-[#131E17] dark:hover:text-[#F1F5F2]"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
 
             {user ? (
               <div className="mt-1 flex items-center justify-between rounded-xl border border-[#E8E2D5] bg-white px-3 py-2.5">

@@ -2,7 +2,7 @@ export default function TopographicBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:opacity-20"
     >
       {/* Left edge organic elevation contour waves */}
       <svg

@@ -22,7 +22,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
-import { SUPPORTED_DISTRICTS } from "@/lib/mandi-data";
+import {
+  ALL_INDIAN_STATES,
+  getDistrictsByState,
+} from "@/lib/india-geo-data";
 import type {
   CropListingDTO,
   ListingStatusType,
@@ -83,6 +86,17 @@ const DEFAULT_CROP_IMAGES: Record<string, string> = {
 };
 
 function resolveCropImage(listing: CropListingDTO): string | null {
+  const isPusaBoldOrMustard =
+    listing.cropName.trim().toLowerCase().includes("mustard") ||
+    (listing.variety?.toLowerCase().includes("pusa bold") ?? false);
+
+  if (
+    isPusaBoldOrMustard &&
+    (!listing.imageUrl || !listing.imageUrl.startsWith("/uploads/"))
+  ) {
+    return DEFAULT_CROP_IMAGES.Mustard;
+  }
+
   if (listing.imageUrl && listing.imageUrl.trim().length > 0) {
     return listing.imageUrl;
   }
@@ -126,8 +140,7 @@ function GrainFallbackSvg() {
   );
 }
 
-const DISTRICT_FILTERS = ["All", ...SUPPORTED_DISTRICTS];
-const STATE_FILTERS = ["All", "Uttar Pradesh", "Bihar", "Madhya Pradesh"];
+const STATE_FILTERS = ["All", ...ALL_INDIAN_STATES];
 
 function formatINR(value: number) {
   return new Intl.NumberFormat("en-IN").format(Math.round(value));
@@ -288,8 +301,11 @@ export default function CropListingFeed({
             <select
               aria-label="State filter"
               value={selectedState}
-              onChange={(e) => onStateFilterChange(e.target.value)}
-              className="rounded-xl border border-[#E8E2D5] bg-[#F5F1E8] px-3 py-2 text-xs font-medium text-[#1C271E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
+              onChange={(e) => {
+                onStateFilterChange(e.target.value);
+                onDistrictFilterChange("All");
+              }}
+              className="max-w-[160px] rounded-xl border border-[#E8E2D5] bg-[#F5F1E8] px-3 py-2 text-xs font-medium text-[#1C271E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
             >
               {STATE_FILTERS.map((s) => (
                 <option key={s} value={s}>
@@ -307,9 +323,9 @@ export default function CropListingFeed({
               aria-label="District filter"
               value={selectedDistrict}
               onChange={(e) => onDistrictFilterChange(e.target.value)}
-              className="rounded-xl border border-[#E8E2D5] bg-[#F5F1E8] px-3 py-2 text-xs font-medium text-[#1C271E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
+              className="max-w-[160px] rounded-xl border border-[#E8E2D5] bg-[#F5F1E8] px-3 py-2 text-xs font-medium text-[#1C271E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
             >
-              {DISTRICT_FILTERS.map((d) => (
+              {["All", ...getDistrictsByState(selectedState)].map((d) => (
                 <option key={d} value={d}>
                   {d === "All" ? t.marketplace.allDistricts : d}
                 </option>

@@ -1,11 +1,20 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/admin-auth";
 import { getServerSession } from "@/lib/auth";
 import { getFallbackUsers } from "@/lib/auth-fallback";
 import { getFallbackListings } from "@/lib/marketplace-data";
 import { getFallbackProcurementRates } from "@/lib/procurement-data";
 
 async function requireAdmin() {
+  const cookieStore = await cookies();
+  const adminToken = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
+  const adminPayload = await verifyAdminToken(adminToken);
+  if (adminPayload) {
+    return { email: adminPayload.email, role: "ADMIN" as const };
+  }
+
   const session = await getServerSession();
   if (!session || session.role !== "ADMIN") {
     return null;

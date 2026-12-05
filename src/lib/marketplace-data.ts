@@ -84,7 +84,8 @@ export const SEED_CROP_LISTINGS: CropListingDTO[] = [
     quantityQuintal: 38,
     expectedPrice: 5750,
     quality: "GRADE_B",
-    imageUrl: null,
+    imageUrl:
+      "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=600&auto=format&fit=crop&q=80",
     harvestDate: "2026-12-01T00:00:00.000Z",
     village: "Chunar",
     district: "Mirzapur",

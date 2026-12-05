@@ -45,9 +45,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <body
-        className={`${plusJakarta.variable} ${playfair.variable} ${geistMono.variable} min-h-screen w-full bg-[#FBF9F4] text-[#1C271E] antialiased selection:bg-[#4D7055]/15 selection:text-[#1C271E]`}
+        className={`${plusJakarta.variable} ${playfair.variable} ${geistMono.variable} min-h-screen w-full bg-[#FBF9F4] text-[#1C271E] antialiased transition-colors duration-300 selection:bg-[#4D7055]/15 selection:text-[#1C271E] dark:bg-[#080E0A] dark:text-[#F1F5F2] dark:selection:bg-[#10B981]/25 dark:selection:text-[#F1F5F2]`}
       >
         <Providers>{children}</Providers>
       </body>

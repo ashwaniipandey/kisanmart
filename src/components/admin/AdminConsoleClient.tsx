@@ -126,9 +126,13 @@ export default function AdminConsoleClient({
   }, [loadAdminData]);
 
   const handleLogout = async () => {
-    await logout();
+    await Promise.all([
+      fetch("/api/admin/logout", { method: "POST" }),
+      logout(),
+    ]);
     toast.success("Admin logged out.");
     router.push("/admin/login");
+    router.refresh();
   };
 
   const handleToggleVerify = async (dealer: AdminDealerRow) => {

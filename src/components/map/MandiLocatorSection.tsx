@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
-import type { SupportedDistrict } from "@/lib/mandi-data";
 import {
   PINCODE_COORDS,
   REGIONAL_HUBS,
@@ -47,7 +46,7 @@ const NearbyMandiMap = dynamic(
 type RadiusFilter = 5 | 15 | 50 | "ALL";
 
 interface MandiLocatorSectionProps {
-  onDistrictDetected?: (district: SupportedDistrict) => void;
+  onDistrictDetected?: (district: string) => void;
   onCoordsDetected?: (coords: { lat: number; lng: number } | null) => void;
   focusedMandiName?: string | null;
   focusNonce?: number;

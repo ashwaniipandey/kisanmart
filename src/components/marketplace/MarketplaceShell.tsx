@@ -19,7 +19,6 @@ import RoleShowcaseSection from "@/components/RoleShowcaseSection";
 import TacticalCTABanner from "@/components/TacticalCTABanner";
 import CreateListingModal from "@/components/marketplace/CreateListingModal";
 import Footer from "@/components/Footer";
-import type { SupportedDistrict } from "@/lib/mandi-data";
 import type {
   BuyerDirectoryDTO,
   CropListingDTO,
@@ -32,8 +31,7 @@ export default function MarketplaceShell() {
   const [activeMarketTab, setActiveMarketTab] = useState<
     "farmer_listings" | "dealer_rates"
   >("farmer_listings");
-  const [calculatorDistrict, setCalculatorDistrict] =
-    useState<SupportedDistrict>("Varanasi");
+  const [calculatorDistrict, setCalculatorDistrict] = useState<string>("Varanasi");
   const [userCoords, setUserCoords] = useState<{
     lat: number;
     lng: number;

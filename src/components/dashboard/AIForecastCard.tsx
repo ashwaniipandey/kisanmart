@@ -24,6 +24,11 @@ const MANDIS = [
   "Chandauli Grain Mandi",
   "Mirzapur Krishi Mandi",
   "Ghazipur Mandi",
+  "Khanna APMC (Punjab)",
+  "Azadpur Mandi (Delhi)",
+  "Lasalgaon APMC (Maharashtra)",
+  "Indore APMC (MP)",
+  "Guntur APMC (Andhra Pradesh)",
 ];
 const HORIZONS = [
   { days: 7, label: "7 Days" },
@@ -217,7 +222,7 @@ export default function AIForecastCard() {
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-        className="rounded-3xl border border-[#E8E2D5] bg-white p-6 shadow-[0_4px_20px_-2px_rgba(45,55,45,0.04),0_2px_6px_-1px_rgba(45,55,45,0.02)] sm:p-8"
+        className="rounded-3xl border border-[#E8E2D5] bg-white p-6 shadow-[0_4px_20px_-2px_rgba(45,55,45,0.04),0_2px_6px_-1px_rgba(45,55,45,0.02)] sm:p-8 dark:border-[#1C2C20] dark:bg-[#0F1912]/90"
       >
         {/* Top Bar */}
         <div className="flex flex-col justify-between gap-6 border-b border-[#ECE7DC] pb-6 lg:flex-row lg:items-center">
@@ -303,7 +308,7 @@ export default function AIForecastCard() {
 
         {/* Main Content Grid */}
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[#ECE7DC] bg-[#FAFAF7] p-5 lg:col-span-5">
+          <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[#ECE7DC] bg-[#FAFAF7] p-5 lg:col-span-5 dark:border-[#17251B] dark:bg-[#0C150F]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[#5C665D]">
                 {mandiName}
@@ -340,28 +345,20 @@ export default function AIForecastCard() {
                 initial={{ opacity: 0.6, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className={`rounded-2xl border p-4 ${
-                  isHold
-                    ? "border-[#4D7055]/35 bg-[#EAF1EC]/70"
-                    : "border-[#C08436]/35 bg-[#FDF6EC]"
-                }`}
+                className="rounded-2xl border border-[#E8E2D5] bg-[#F5F1E8] p-4 dark:border-[#1C3325] dark:bg-[#121F16]"
               >
-                <p className="text-[11px] font-medium tracking-wider text-[#5C665D] uppercase">
+                <p className="text-[11px] font-medium tracking-wider text-[#5C665D] uppercase dark:text-[#94A398]">
                   {t.ai.inDaysPrefix} {daysAhead} {t.ai.inDaysSuffix}
                 </p>
-                <p
-                  className={`mt-1.5 text-2xl font-bold tabular-nums ${
-                    isHold ? "text-[#2D5A3A]" : "text-[#9A6623]"
-                  }`}
-                >
+                <p className="mt-1.5 text-2xl font-bold text-[#1C271E] tabular-nums dark:text-[#34D399]">
                   ₹{formatINR(displayPredictedPrice)}
                 </p>
                 {rawForecast && (
                   <p
                     className={`mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums ${
                       displayChangePct >= 0
-                        ? "text-[#2D5A3A]"
-                        : "text-[#B85343]"
+                        ? "text-[#2D5A3A] dark:text-[#34D399]"
+                        : "text-[#B85343] dark:text-[#F87171]"
                     }`}
                   >
                     {rawForecast.trend === "UPWARD" ? (
@@ -372,7 +369,7 @@ export default function AIForecastCard() {
                       <Minus className="h-3.5 w-3.5" />
                     )}
                     {displayChangePct >= 0 ? "+" : ""}
-                    {displayChangePct}% expected
+                    {displayChangePct}% {t.ai.expectedSuffix}
                   </p>
                 )}
               </motion.div>
@@ -381,8 +378,8 @@ export default function AIForecastCard() {
             <div
               className={`rounded-2xl border p-4 ${
                 isHold
-                  ? "border-[#4D7055]/35 bg-[#EAF1EC]"
-                  : "border-[#C08436]/35 bg-[#FDF6EC]"
+                  ? "border-[#4D7055]/35 bg-[#EAF1EC] dark:border-[#1C3325] dark:bg-[#121F16]"
+                  : "border-[#C08436]/35 bg-[#FDF6EC] dark:border-[#422E13] dark:bg-[#1E160C]"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -441,7 +438,7 @@ export default function AIForecastCard() {
                 return (
                   <div
                     key={item.title}
-                    className="flex items-start gap-4 rounded-2xl border border-[#E8E2D5] bg-[#FAFAF7] p-5 transition-all duration-500 hover:bg-white"
+                    className="flex items-start gap-4 rounded-2xl border border-[#E8E2D5] bg-[#FAFAF7] p-5 transition-all duration-500 hover:bg-white dark:border-[#17251B] dark:bg-[#0C150F] dark:hover:bg-[#121F16]"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF1EC] text-[#4D7055]">
                       <Icon className="h-5 w-5" />

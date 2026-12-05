@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
-import type { SupportedDistrict } from "@/lib/mandi-data";
 import {
   PINCODE_COORDS,
   estimateRoadDistanceKm,
@@ -24,7 +23,7 @@ import {
 import type { ProcurementRateDTO } from "@/lib/procurement-data";
 
 interface ProcurementRatesFeedProps {
-  farmerDistrict: SupportedDistrict;
+  farmerDistrict: string;
 }
 
 const BUSINESS_LABELS: Record<string, string> = {

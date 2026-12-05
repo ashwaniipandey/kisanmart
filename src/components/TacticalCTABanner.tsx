@@ -16,7 +16,7 @@ export default function TacticalCTABanner() {
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-        className="animate-landing flex flex-col justify-between gap-8 rounded-3xl border border-[#E8E2D5] bg-[#EAF1EC] p-8 shadow-[0_4px_20px_-2px_rgba(45,55,45,0.04)] sm:p-12 lg:flex-row lg:items-center"
+        className="animate-landing flex flex-col justify-between gap-8 rounded-3xl border border-[#DCD6C8] bg-gradient-to-r from-[#ECE6D8] via-[#F5F1E8] to-[#EAE4D6] p-8 shadow-sm sm:p-12 lg:flex-row lg:items-center dark:border-[#1C3323] dark:from-[#0C1710] dark:via-[#0F1D14] dark:to-[#0A130E] dark:shadow-none"
       >
         <div className="max-w-2xl">
           <p className="text-xs font-bold tracking-widest text-[#2D5A3A] uppercase">

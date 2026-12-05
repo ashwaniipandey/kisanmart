@@ -4,12 +4,27 @@ import Link from "next/link";
 import { Sprout, BadgeCheck, MapPin, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
-const COVERAGE_DISTRICTS = [
-  "Varanasi",
-  "Chandauli",
-  "Mirzapur",
-  "Ghazipur",
-  "Buxar",
+const NATIONAL_ZONES = [
+  {
+    enTitle: "North Hubs",
+    hiTitle: "उत्तर क्षेत्र",
+    hubs: "Khanna, Azadpur, Karnal",
+  },
+  {
+    enTitle: "Central & West",
+    hiTitle: "मध्य व पश्चिम क्षेत्र",
+    hubs: "Indore, Lasalgaon, Unjha",
+  },
+  {
+    enTitle: "South Hubs",
+    hiTitle: "दक्षिण क्षेत्र",
+    hubs: "Guntur, Erode, Shimoga",
+  },
+  {
+    enTitle: "East Hubs",
+    hiTitle: "पूर्व क्षेत्र",
+    hubs: "Varanasi, Gulabbagh, Buxar",
+  },
 ];
 
 export default function Footer() {
@@ -17,7 +32,7 @@ export default function Footer() {
   const isHi = lang === "hi";
 
   return (
-    <footer className="relative z-10 border-t border-[#E8E2D5] bg-[#F4EFE6] text-[#5C665D]">
+    <footer className="relative z-10 border-t border-[#E8E2D5] bg-[#F5F1E8] text-[#5C665D] transition-colors duration-300 dark:border-[#142018] dark:bg-[#080E0A] dark:text-[#7D8A80]">
       <div className="mx-auto w-full max-w-[1536px] px-6 py-14 lg:px-12">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Col 1: Brand & Trust */}
@@ -112,27 +127,32 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 4: Regional Coverage */}
+          {/* Col 4: Pan-India Zone Coverage */}
           <div>
             <h3 className="text-xs font-bold tracking-wider text-[#1C271E] uppercase">
-              {isHi ? "क्षेत्रीय कवरेज" : "Regional Coverage"}
+              {isHi ? "अखिल भारतीय मंडी क्षेत्र" : "National Zone Coverage"}
             </h3>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {COVERAGE_DISTRICTS.map((dist) => (
-                <span
-                  key={dist}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E8E2D5] bg-white px-2.5 py-1 text-[11px] font-medium text-[#1C271E]"
+            <div className="mt-4 flex flex-col gap-2">
+              {NATIONAL_ZONES.map((zone) => (
+                <div
+                  key={zone.enTitle}
+                  className="flex items-start gap-2 rounded-xl border border-[#E8E2D5] bg-white px-3 py-2 text-[11px]"
                 >
-                  <MapPin className="h-3 w-3 text-[#4D7055]" />
-                  {dist}
-                </span>
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4D7055]" />
+                  <div>
+                    <p className="font-bold text-[#1C271E]">
+                      {isHi ? zone.hiTitle : zone.enTitle}
+                    </p>
+                    <p className="text-[#5C665D]">{zone.hubs}</p>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#E8E2D5] pt-6 text-xs text-[#7D887E] sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 pt-6 text-xs text-[#5C665D] sm:flex-row dark:text-[#7D8A80]">
           <p>
             © 2026 KisanMart •{" "}
             {isHi

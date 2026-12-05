@@ -4,12 +4,11 @@ import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import MandiTiltCard from "./MandiTiltCard";
 import { useLanguage } from "@/context/LanguageContext";
-import type { SupportedDistrict } from "@/lib/mandi-data";
 
 interface HeroSectionProps {
   onSellCropClick?: () => void;
-  selectedDistrict?: SupportedDistrict;
-  onDistrictChange?: (district: SupportedDistrict) => void;
+  selectedDistrict?: string;
+  onDistrictChange?: (district: string) => void;
   userCoords?: { lat: number; lng: number } | null;
   onSelectMandi?: (mandiName: string) => void;
 }

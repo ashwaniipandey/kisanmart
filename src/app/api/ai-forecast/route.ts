@@ -31,6 +31,11 @@ const MANDI_ADJUSTMENTS: Record<string, number> = {
   chandauli: 1.025,
   mirzapur: 1.045,
   ghazipur: 1.015,
+  khanna: 1.03,
+  azadpur: 1.06,
+  lasalgaon: 1.075,
+  indore: 1.085,
+  guntur: 1.07,
 };
 
 function computeFallbackForecast(

@@ -8,15 +8,18 @@ import {
   Loader2,
   SlidersHorizontal,
   Fuel,
+  Search,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import {
-  SUPPORTED_DISTRICTS,
-  type SupportedDistrict,
-} from "@/lib/mandi-data";
+  ALL_INDIAN_STATES,
+  getCoordinatesForDistrict,
+  getDistrictsByState,
+} from "@/lib/india-geo-data";
+import { geocodeAddress, lookupPincode } from "@/lib/pincode-service";
 
 type CropOption = "Wheat" | "Paddy" | "Mustard";
-type DistrictOption = SupportedDistrict;
+type DistrictOption = string;
 
 interface MandiResult {
   mandiId: string;
@@ -93,8 +96,8 @@ function AnimatedRupeeCounter({ value }: { value: number }) {
 }
 
 export interface MandiTiltCardProps {
-  selectedDistrict?: DistrictOption;
-  onDistrictChange?: (district: DistrictOption) => void;
+  selectedDistrict?: string;
+  onDistrictChange?: (district: string) => void;
   userCoords?: { lat: number; lng: number } | null;
   onSelectMandi?: (mandiName: string) => void;
 }
@@ -109,6 +112,7 @@ export default function MandiTiltCard({
 
   const [selectedCrop, setSelectedCrop] = useState<CropOption>("Wheat");
   const [quantityInput, setQuantityInput] = useState<string>("50");
+  const [selectedState, setSelectedState] = useState<string>("Uttar Pradesh");
   const [internalDistrict, setInternalDistrict] =
     useState<DistrictOption>("Varanasi");
   const userDistrict = selectedDistrict ?? internalDistrict;
@@ -116,10 +120,81 @@ export default function MandiTiltCard({
     setInternalDistrict(dist);
     onDistrictChange?.(dist);
   };
+  const [pincodeInput, setPincodeInput] = useState<string>("");
+  const [pincodeLoading, setPincodeLoading] = useState<boolean>(false);
+  const [localCoords, setLocalCoords] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const [dieselPeak, setDieselPeak] = useState<boolean>(false);
   const [data, setData] = useState<CalculateResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  const effectiveCoords =
+    userCoords ?? localCoords ?? getCoordinatesForDistrict(userDistrict);
+  const effLat = effectiveCoords?.lat ?? null;
+  const effLng = effectiveCoords?.lng ?? null;
+
+  const stateDistricts = getDistrictsByState(selectedState);
+  const districtOptions = stateDistricts.includes(userDistrict)
+    ? stateDistricts
+    : [userDistrict, ...stateDistricts];
+
+  const handleStateChange = async (nextState: string) => {
+    setSelectedState(nextState);
+    const nextDistricts = getDistrictsByState(nextState);
+    const nextDist = nextDistricts[0] || nextState;
+    setUserDistrict(nextDist);
+    const knownCoords = getCoordinatesForDistrict(nextDist);
+    if (knownCoords) {
+      setLocalCoords(knownCoords);
+    } else {
+      const geo = await geocodeAddress(`${nextDist}, ${nextState}`);
+      if (geo) setLocalCoords({ lat: geo.lat, lng: geo.lng });
+    }
+  };
+
+  const handleDistrictSelect = async (nextDist: string) => {
+    setUserDistrict(nextDist);
+    const knownCoords = getCoordinatesForDistrict(nextDist);
+    if (knownCoords) {
+      setLocalCoords(knownCoords);
+    } else {
+      const geo = await geocodeAddress(`${nextDist}, ${selectedState}`);
+      if (geo) setLocalCoords({ lat: geo.lat, lng: geo.lng });
+    }
+  };
+
+  useEffect(() => {
+    const cleaned = pincodeInput.replace(/\D/g, "");
+    if (cleaned.length !== 6) return;
+
+    let cancelled = false;
+    setPincodeLoading(true);
+    Promise.all([lookupPincode(cleaned), geocodeAddress(cleaned)])
+      .then(([postal, geo]) => {
+        if (cancelled) return;
+        if (postal) {
+          setSelectedState(postal.state);
+          setInternalDistrict(postal.district);
+          onDistrictChange?.(postal.district);
+        }
+        if (geo) {
+          setLocalCoords({ lat: geo.lat, lng: geo.lng });
+        } else if (postal) {
+          const fallbackCoords = getCoordinatesForDistrict(postal.district);
+          if (fallbackCoords) setLocalCoords(fallbackCoords);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setPincodeLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pincodeInput, onDistrictChange]);
 
   useEffect(() => {
     const parsedQty = Number(quantityInput);
@@ -140,7 +215,10 @@ export default function MandiTiltCard({
             cropName: selectedCrop,
             quantityQtl: parsedQty,
             userDistrict,
-            userCoords: userCoords ?? undefined,
+            userCoords:
+              effLat !== null && effLng !== null
+                ? { lat: effLat, lng: effLng }
+                : undefined,
             dieselMultiplier: dieselPeak ? 1.2 : 1.0,
           }),
           signal: controller.signal,
@@ -165,7 +243,7 @@ export default function MandiTiltCard({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [selectedCrop, quantityInput, userDistrict, userCoords, dieselPeak]);
+  }, [selectedCrop, quantityInput, userDistrict, effLat, effLng, dieselPeak]);
 
   const results = data?.results ?? [];
   const topMandis = results.slice(0, 3);
@@ -249,9 +327,9 @@ export default function MandiTiltCard({
         </button>
       </div>
 
-      {/* Quantity Stepper Chips & District */}
-      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#ECE7DC] bg-[#FAFAF7] p-3.5 sm:grid-cols-12">
-        <div className="flex flex-col gap-1.5 sm:col-span-7">
+      {/* Quantity Stepper Chips + Pan-India State/District/Pincode */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#ECE7DC] bg-[#FAFAF7] p-3.5">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="quantity-qtl"
             className="flex items-center gap-1.5 text-[11px] font-medium text-[#5C665D]"
@@ -286,27 +364,75 @@ export default function MandiTiltCard({
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5 sm:col-span-5">
-          <label
-            htmlFor="origin-district"
-            className="text-[11px] font-medium text-[#5C665D]"
-          >
-            {t.calc.districtLabel}
-          </label>
-          <select
-            id="origin-district"
-            value={userDistrict}
-            onChange={(e) =>
-              setUserDistrict(e.target.value as DistrictOption)
-            }
-            className="rounded-xl border border-[#E8E2D5] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C271E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
-          >
-            {SUPPORTED_DISTRICTS.map((dist) => (
-              <option key={dist} value={dist}>
-                {dist}
-              </option>
-            ))}
-          </select>
+        <div className="grid grid-cols-1 gap-2.5 border-t border-[#ECE7DC] pt-3 sm:grid-cols-12">
+          <div className="flex flex-col gap-1 sm:col-span-5">
+            <label
+              htmlFor="origin-state"
+              className="text-[11px] font-medium text-[#5C665D]"
+            >
+              {lang === "hi" ? "राज्य" : "State"}
+            </label>
+            <select
+              id="origin-state"
+              value={selectedState}
+              onChange={(e) => handleStateChange(e.target.value)}
+              className="rounded-xl border border-[#E8E2D5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1C271E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
+            >
+              {ALL_INDIAN_STATES.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1 sm:col-span-4">
+            <label
+              htmlFor="origin-district"
+              className="text-[11px] font-medium text-[#5C665D]"
+            >
+              {t.calc.districtLabel}
+            </label>
+            <select
+              id="origin-district"
+              value={userDistrict}
+              onChange={(e) => handleDistrictSelect(e.target.value)}
+              className="rounded-xl border border-[#E8E2D5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1C271E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
+            >
+              {districtOptions.map((dist) => (
+                <option key={dist} value={dist}>
+                  {dist}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1 sm:col-span-3">
+            <label
+              htmlFor="origin-pincode"
+              className="text-[11px] font-medium text-[#5C665D]"
+            >
+              {lang === "hi" ? "पिनकोड" : "Pincode"}
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[#7D887E]" />
+              <input
+                id="origin-pincode"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="141401"
+                value={pincodeInput}
+                onChange={(e) =>
+                  setPincodeInput(e.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+                className="w-full rounded-xl border border-[#E8E2D5] bg-white py-1.5 pr-6 pl-7 text-xs font-semibold text-[#1C271E] tabular-nums placeholder-[#7D887E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
+              />
+              {pincodeLoading && (
+                <Loader2 className="absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 animate-spin text-[#4D7055]" />
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

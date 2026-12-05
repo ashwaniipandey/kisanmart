@@ -5,11 +5,9 @@ import { useRouter } from "next/navigation";
 import { ShieldAlert, Lock, Mail, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import TopographicBackground from "@/components/layout/TopographicBackground";
-import { useAuth } from "@/context/AuthContext";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const { setUser } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +20,7 @@ export default function AdminLoginPage() {
     setSubmitting(true);
 
     try {
-      const res = await fetch("/api/auth/admin-login", {
+      const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -30,15 +28,19 @@ export default function AdminLoginPage() {
 
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error || "Unauthorized access.");
+        const message = json.error || "Invalid admin credentials";
+        setError(message);
+        toast.error(message);
         return;
       }
 
-      setUser(json.user);
       toast.success("Admin session verified.");
-      router.push("/admin");
+      router.push(json.redirect || "/admin");
+      router.refresh();
     } catch {
-      setError("Network error during admin authentication.");
+      const message = "Network error during admin authentication.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -81,7 +83,7 @@ export default function AdminLoginPage() {
               id="admin-email"
               type="email"
               required
-              placeholder="admin@kisanmart.com"
+              placeholder="admin@kisanmart.in"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm text-[#1C271E] placeholder-[#7D887E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
