@@ -207,7 +207,7 @@ export default function AIForecastCard() {
   return (
     <section
       id="ai-forecast"
-      className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-20"
+      className="relative z-10 mx-auto w-full max-w-[1536px] px-4 py-12 sm:px-8 lg:px-12 lg:py-20"
     >
       <motion.div
         initial={{ opacity: 0, y: 24 }}

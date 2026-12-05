@@ -188,10 +188,10 @@ export default function MarketplaceShell() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#020617] text-slate-100">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#020617] text-slate-100">
       <HorizonCanvas />
       <Navbar onSellCropClick={() => setIsModalOpen(true)} />
-      <main>
+      <main className="w-full">
         <HeroSection
           onSellCropClick={() => setIsModalOpen(true)}
           selectedDistrict={calculatorDistrict}
@@ -202,7 +202,7 @@ export default function MarketplaceShell() {
         <HowItWorksSection />
 
         {/* Marketplace View Switcher: Farmer Listings vs Dealer Procurement Rates */}
-        <div className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto w-full max-w-[1536px] px-4 pt-8 sm:px-8 lg:px-12">
           <div className="inline-flex w-full flex-wrap items-center justify-center gap-2 rounded-2xl border border-emerald-500/25 bg-slate-950/85 p-2 backdrop-blur-xl sm:w-auto">
             <button
               type="button"

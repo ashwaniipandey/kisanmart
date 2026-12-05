@@ -55,7 +55,7 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
       initial={{ y: -24, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-4 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-7xl 2xl:max-w-[1440px] -translate-x-1/2"
+      className="fixed top-4 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[1536px] -translate-x-1/2"
     >
       <nav className="relative rounded-2xl border border-emerald-500/20 bg-slate-950/65 px-4 py-3 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.55),0_0_25px_rgba(16,185,129,0.08)] sm:px-6">
         <div className="flex items-center justify-between gap-3">

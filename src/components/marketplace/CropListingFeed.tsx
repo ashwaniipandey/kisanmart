@@ -149,7 +149,7 @@ export default function CropListingFeed({
   return (
     <section
       id="marketplace"
-      className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
+      className="relative z-10 mx-auto w-full max-w-[1536px] px-4 py-16 sm:px-8 lg:px-12 lg:py-24"
     >
       {/* Header */}
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">

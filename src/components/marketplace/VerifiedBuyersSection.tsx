@@ -34,7 +34,7 @@ export default function VerifiedBuyersSection({
   return (
     <section
       id="buyers"
-      className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
+      className="relative z-10 mx-auto w-full max-w-[1536px] px-4 py-16 sm:px-8 lg:px-12 lg:py-24"
     >
       {/* Header */}
       <div className="max-w-2xl">

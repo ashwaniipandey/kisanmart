@@ -79,7 +79,7 @@ export default function ProcurementRatesFeed({
   const farmerOrigin = resolvePincodeOrPlace(farmerDistrict);
 
   return (
-    <div className="mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 pb-16 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1536px] px-4 pb-16 sm:px-8 lg:px-12">
       {/* Header & Filter */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
