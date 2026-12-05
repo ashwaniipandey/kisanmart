@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FARMER
+  BUYER
+  ADMIN
+}
+
+enum PriceTrend {
+  UPWARD
+  DOWNWARD
+  STABLE
+}
+
+enum ListingStatus {
+  ACTIVE
+  SOLD
+  EXPIRED
+}
+
+enum QualityGrade {
+  GRADE_A
+  GRADE_B
+  GRADE_C
+}
+
+model User {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  role      Role     @default(FARMER)
+  name      String
+  state     String
+  district  String
+  createdAt DateTime @default(now())
+}
+
+model Mandi {
+  id          String            @id @default(cuid())
+  name        String            @unique
+  district    String
+  state       String
+  latitude    Float
+  longitude   Float
+  dailyPrices MandiDailyPrice[]
+  predictions PricePrediction[]
+}
+
+model Commodity {
+  id          String            @id @default(cuid())
+  name        String            @unique
+  hindiName   String
+  dailyPrices MandiDailyPrice[]
+  predictions PricePrediction[]
+}
+
+model MandiDailyPrice {
+  id          String    @id @default(cuid())
+  mandiId     String
+  commodityId String
+  modalPrice  Float
+  minPrice    Float
+  maxPrice    Float
+  recordDate  DateTime  @default(now())
+
+  mandi       Mandi     @relation(fields: [mandiId], references: [id], onDelete: Cascade)
+  commodity   Commodity @relation(fields: [commodityId], references: [id], onDelete: Cascade)
+
+  @@index([mandiId, commodityId, recordDate])
+}
+
+model PricePrediction {
+  id              String     @id @default(cuid())
+  mandiId         String
+  commodityId     String
+  forecastDate    DateTime
+  predictedPrice  Float
+  trend           PriceTrend
+  confidenceScore Float
+  advisoryText    String
+
+  mandi           Mandi      @relation(fields: [mandiId], references: [id], onDelete: Cascade)
+  commodity       Commodity  @relation(fields: [commodityId], references: [id], onDelete: Cascade)
+
+  @@index([mandiId, commodityId, forecastDate])
+}
+
+model CropListing {
+  id              String        @id @default(uuid())
+  farmerPhone     String
+  farmerName      String
+  cropName        String
+  variety         String?
+  quantityQuintal Float
+  expectedPrice   Float
+  quality         QualityGrade  @default(GRADE_A)
+  harvestDate     DateTime?
+  village         String
+  district        String
+  state           String        @default("Uttar Pradesh")
+  pickupAvailable Boolean       @default(true)
+  status          ListingStatus @default(ACTIVE)
+  createdAt       DateTime      @default(now())
+
+  @@index([status, cropName, district])
+}
+
+model BuyerDirectory {
+  id            String   @id @default(uuid())
+  companyName   String
+  contactPerson String
+  phone         String
+  buyerType     String
+  verified      Boolean  @default(true)
+  district      String
+  state         String   @default("Uttar Pradesh")
+  targetCrops   String[]
+  rating        Float    @default(4.8)
+  createdAt     DateTime @default(now())
+
+  @@index([verified, district])
+}
