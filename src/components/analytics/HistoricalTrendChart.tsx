@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Area,
   AreaChart,
@@ -15,7 +16,6 @@ import {
   TrendingUp,
   CalendarRange,
   Award,
-  IndianRupee,
   BarChart3,
 } from "lucide-react";
 import {
@@ -56,35 +56,38 @@ export default function HistoricalTrendChart() {
   const mspDeltaPct = ((mspDiff / latestAnnual.mspPrice) * 100).toFixed(1);
 
   return (
-    <section className="rounded-3xl border border-emerald-500/25 bg-slate-950/85 p-5 backdrop-blur-2xl shadow-[0_24px_80px_rgba(0,0,0,0.8),0_0_40px_rgba(16,185,129,0.1)] sm:p-8">
+    <motion.section
+      initial={{ opacity: 0, y: 24, scale: 0.99 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+      className="rounded-3xl border border-[#E8E2D5] bg-white p-6 shadow-[0_4px_20px_-2px_rgba(45,55,45,0.04)] sm:p-8"
+    >
       {/* Top Header & Controls */}
-      <div className="flex flex-col justify-between gap-5 border-b border-slate-800/80 pb-6 lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-5 border-b border-[#ECE7DC] pb-6 lg:flex-row lg:items-center">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-emerald-300">
-            <TrendingUp className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0EBE1] px-3.5 py-1 text-xs font-semibold text-[#4A574C]">
+            <TrendingUp className="h-3.5 w-3.5 text-[#4D7055]" />
             10-Year Market Telemetry (2016–2026)
           </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h1 className="font-editorial mt-3 text-2xl font-bold tracking-tight text-[#1C271E] sm:text-4xl">
             Historical Price Trends &{" "}
-            <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">
-              MSP Comparison
-            </span>
+            <span className="text-[#4D7055]">MSP Comparison</span>
           </h1>
-          <p className="mt-1.5 text-sm text-slate-400">
+          <p className="mt-1.5 text-sm text-[#5C665D]">
             Compare long-term APMC modal realization against official Government
             MSP and identify peak seasonal selling windows.
           </p>
         </div>
 
         {/* View Mode Toggle */}
-        <div className="inline-flex rounded-2xl border border-slate-800 bg-slate-900/90 p-1">
+        <div className="inline-flex rounded-2xl border border-[#E8E2D5] bg-[#F5F1E8] p-1">
           <button
             type="button"
             onClick={() => setViewMode("annual")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-500 ${
               viewMode === "annual"
-                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                : "text-slate-400 hover:text-slate-200 border border-transparent"
+                ? "bg-[#4D7055] text-white shadow-sm"
+                : "text-[#5C665D] hover:text-[#1C271E]"
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5" />
@@ -93,10 +96,10 @@ export default function HistoricalTrendChart() {
           <button
             type="button"
             onClick={() => setViewMode("seasonal")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-500 ${
               viewMode === "seasonal"
-                ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                : "text-slate-400 hover:text-slate-200 border border-transparent"
+                ? "bg-[#4D7055] text-white shadow-sm"
+                : "text-[#5C665D] hover:text-[#1C271E]"
             }`}
           >
             <CalendarRange className="h-3.5 w-3.5" />
@@ -113,10 +116,10 @@ export default function HistoricalTrendChart() {
               key={crop}
               type="button"
               onClick={() => setSelectedCrop(crop)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-500 ${
                 selectedCrop === crop
-                  ? "border border-emerald-400/60 bg-emerald-500/20 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.2)]"
-                  : "border border-slate-800 bg-slate-900/70 text-slate-400 hover:text-slate-200"
+                  ? "bg-[#4D7055] text-white shadow-sm"
+                  : "border border-[#E8E2D5] bg-[#F5F1E8] text-[#5C665D] hover:text-[#1C271E]"
               }`}
             >
               {crop} ({HISTORICAL_CROP_DATA[crop].hindiName})
@@ -125,7 +128,7 @@ export default function HistoricalTrendChart() {
         </div>
 
         {viewMode === "annual" && (
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 p-1">
+          <div className="flex items-center gap-1.5 rounded-xl border border-[#E8E2D5] bg-[#F5F1E8] p-1">
             {(
               [
                 { value: 3, label: "Last 3 Years" },
@@ -137,10 +140,10 @@ export default function HistoricalTrendChart() {
                 key={opt.value}
                 type="button"
                 onClick={() => setScope(opt.value)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-500 ${
                   scope === opt.value
-                    ? "bg-teal-500/25 text-teal-300 border border-teal-500/40"
-                    : "text-slate-400 hover:text-slate-200 border border-transparent"
+                    ? "bg-white text-[#1C271E] shadow-sm"
+                    : "text-[#5C665D] hover:text-[#1C271E]"
                 }`}
               >
                 {opt.label}
@@ -150,131 +153,134 @@ export default function HistoricalTrendChart() {
         )}
       </div>
 
-      {/* Metrics Bar */}
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/65 p-4">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-            10-Year CAGR ({selectedCrop})
-          </p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-emerald-400">
-            +{series.cagr10Yr}%{" "}
-            <span className="text-xs font-normal text-slate-400">/ year</span>
-          </p>
-        </div>
+      {/* Chart + KPI Summary Split */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Recharts Area Chart (8 cols) */}
+        <div className="h-[340px] w-full rounded-2xl border border-[#ECE7DC] bg-[#FAFAF7] p-3 sm:h-[380px] sm:p-5 lg:col-span-8">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={chartData}
+              margin={{ top: 12, right: 16, left: 0, bottom: 4 }}
+            >
+              <defs>
+                <linearGradient id="sageGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#4D7055" stopOpacity={0.22} />
+                  <stop offset="95%" stopColor="#4D7055" stopOpacity={0.02} />
+                </linearGradient>
+                <linearGradient id="ochreGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#C08436" stopOpacity={0.18} />
+                  <stop offset="95%" stopColor="#C08436" stopOpacity={0.01} />
+                </linearGradient>
+              </defs>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/65 p-4">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-            2026 Modal vs Govt MSP (₹{formatINR(latestAnnual.mspPrice)})
-          </p>
-          <p className="mt-1.5 flex items-center gap-1 font-mono text-2xl font-bold text-amber-300">
-            <IndianRupee className="h-4 w-4" />
-            {mspDiff >= 0 ? `+${formatINR(mspDiff)}` : formatINR(mspDiff)}
-            <span className="ml-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">
-              {Number(mspDeltaPct) >= 0 ? `+${mspDeltaPct}%` : `${mspDeltaPct}%`}
-            </span>
-          </p>
-        </div>
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="#E8E2D5"
+              />
+              <XAxis
+                dataKey={viewMode === "annual" ? "year" : "month"}
+                stroke="#7D887E"
+                fontSize={12}
+                tickLine={false}
+              />
+              <YAxis
+                stroke="#7D887E"
+                fontSize={12}
+                tickLine={false}
+                tickFormatter={(v) => `₹${v}`}
+                domain={["auto", "auto"]}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "#FFFFFF",
+                  border: "1px solid #E8E2D5",
+                  borderRadius: "14px",
+                  color: "#1C271E",
+                  fontSize: "12px",
+                  boxShadow: "0 8px 24px rgba(45,55,45,0.08)",
+                }}
+                formatter={(value, name) => [
+                  `₹${formatINR(Number(value ?? 0))}/Qtl`,
+                  String(name ?? ""),
+                ]}
+              />
+              <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
 
-        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/30 p-4">
-          <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-emerald-300">
-            <Award className="h-3.5 w-3.5" />
-            Historical Peak Window
-          </p>
-          <p className="mt-1.5 text-lg font-bold text-white">
-            {series.peakMonth}
-          </p>
-          <p className="mt-0.5 text-[11px] text-slate-300">
-            {series.peakReason}
-          </p>
-        </div>
-      </div>
-
-      {/* Recharts Area Chart */}
-      <div className="mt-6 h-[340px] w-full rounded-2xl border border-slate-800/80 bg-[#020617]/90 p-3 sm:h-[380px] sm:p-5">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={chartData}
-            margin={{ top: 12, right: 16, left: 0, bottom: 4 }}
-          >
-            <defs>
-              <linearGradient id="modalGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#10b981" stopOpacity={0.45} />
-                <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
-              </linearGradient>
-              <linearGradient id="mspGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.02} />
-              </linearGradient>
-            </defs>
-
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="rgba(148,163,184,0.12)"
-            />
-            <XAxis
-              dataKey={viewMode === "annual" ? "year" : "month"}
-              stroke="#94a3b8"
-              fontSize={12}
-              tickLine={false}
-            />
-            <YAxis
-              stroke="#94a3b8"
-              fontSize={12}
-              tickLine={false}
-              tickFormatter={(v) => `₹${v}`}
-              domain={["auto", "auto"]}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "rgba(2, 6, 23, 0.95)",
-                border: "1px solid rgba(16, 185, 129, 0.35)",
-                borderRadius: "14px",
-                color: "#f8fafc",
-                fontSize: "12px",
-              }}
-              formatter={(value, name) => [
-                `₹${formatINR(Number(value ?? 0))}/Qtl`,
-                String(name ?? ""),
-              ]}
-            />
-            <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
-
-            {viewMode === "annual" ? (
-              <>
+              {viewMode === "annual" ? (
+                <>
+                  <Area
+                    type="monotone"
+                    dataKey="modalPrice"
+                    name="Market Modal Price (₹/Qtl)"
+                    stroke="#4D7055"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#sageGrad)"
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="mspPrice"
+                    name="Govt MSP Reference (₹/Qtl)"
+                    stroke="#C08436"
+                    strokeWidth={2}
+                    strokeDasharray="5 5"
+                    fillOpacity={1}
+                    fill="url(#ochreGrad)"
+                  />
+                </>
+              ) : (
                 <Area
                   type="monotone"
-                  dataKey="modalPrice"
-                  name="Market Modal Price (₹/Qtl)"
-                  stroke="#10b981"
+                  dataKey="avgPrice"
+                  name="Seasonal Monthly Avg Price (₹/Qtl)"
+                  stroke="#4D7055"
                   strokeWidth={2.5}
                   fillOpacity={1}
-                  fill="url(#modalGrad)"
+                  fill="url(#sageGrad)"
                 />
-                <Area
-                  type="monotone"
-                  dataKey="mspPrice"
-                  name="Govt MSP Reference (₹/Qtl)"
-                  stroke="#f59e0b"
-                  strokeWidth={2}
-                  strokeDasharray="5 5"
-                  fillOpacity={1}
-                  fill="url(#mspGrad)"
-                />
-              </>
-            ) : (
-              <Area
-                type="monotone"
-                dataKey="avgPrice"
-                name="Seasonal Monthly Avg Price (₹/Qtl)"
-                stroke="#10b981"
-                strokeWidth={2.5}
-                fillOpacity={1}
-                fill="url(#modalGrad)"
-              />
-            )}
-          </AreaChart>
-        </ResponsiveContainer>
+              )}
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* KPI Summary Cards on Right (4 cols) */}
+        <div className="flex flex-col justify-between gap-4 lg:col-span-4">
+          <div className="rounded-2xl border border-[#E8E2D5] bg-[#FAFAF7] p-5">
+            <p className="text-[11px] font-semibold tracking-wider text-[#7D887E] uppercase">
+              10-Yr CAGR ({selectedCrop})
+            </p>
+            <p className="mt-1.5 text-3xl font-bold text-[#2D5A3A] tabular-nums">
+              +{series.cagr10Yr}%{" "}
+              <span className="text-xs font-medium text-[#5C665D]">/ year</span>
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#E8E2D5] bg-[#FAFAF7] p-5">
+            <p className="text-[11px] font-semibold tracking-wider text-[#7D887E] uppercase">
+              Current Market Premium vs MSP (₹{formatINR(latestAnnual.mspPrice)})
+            </p>
+            <p className="mt-1.5 flex items-center gap-2 text-2xl font-bold text-[#C08436] tabular-nums">
+              {mspDiff >= 0 ? `+₹${formatINR(mspDiff)}` : `-₹${formatINR(Math.abs(mspDiff))}`}/Qtl
+              <span className="rounded-full bg-[#EAF1EC] px-2.5 py-0.5 text-xs font-bold text-[#2D5A3A]">
+                {Number(mspDeltaPct) >= 0 ? `+${mspDeltaPct}%` : `${mspDeltaPct}%`}
+              </span>
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#4D7055]/30 bg-[#EAF1EC]/70 p-5">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[#2D5A3A] uppercase">
+              <Award className="h-3.5 w-3.5" />
+              Peak Season
+            </p>
+            <p className="mt-1.5 text-lg font-bold text-[#1C271E]">
+              {series.peakMonth}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[#4D584D]">
+              {series.peakReason}
+            </p>
+          </div>
+        </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

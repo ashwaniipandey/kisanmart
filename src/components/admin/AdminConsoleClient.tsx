@@ -12,10 +12,10 @@ import {
   BadgeCheck,
   Trash2,
   Loader2,
-  IndianRupee,
   RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
+import TopographicBackground from "@/components/layout/TopographicBackground";
 import { useAuth } from "@/context/AuthContext";
 
 interface AdminConsoleClientProps {
@@ -134,7 +134,9 @@ export default function AdminConsoleClient({
   const handleToggleVerify = async (dealer: AdminDealerRow) => {
     const nextVerified = !dealer.verified;
     setDealers((prev) =>
-      prev.map((d) => (d.id === dealer.id ? { ...d, verified: nextVerified } : d))
+      prev.map((d) =>
+        d.id === dealer.id ? { ...d, verified: nextVerified } : d
+      )
     );
 
     try {
@@ -181,24 +183,25 @@ export default function AdminConsoleClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#020617] px-4 py-8 text-slate-100 sm:px-8">
-      <div className="mx-auto w-full max-w-7xl 2xl:max-w-[1440px]">
-        {/* Top Executive Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-amber-500/30 bg-slate-950/90 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
+    <div className="relative min-h-screen w-full bg-[#FBF9F4] px-6 py-8 text-[#1C271E] lg:px-12">
+      <TopographicBackground />
+      <div className="relative z-10 mx-auto w-full max-w-[1536px]">
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#E8E2D5] bg-white p-6 shadow-sm">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/40 bg-amber-500/15 text-amber-400">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FDF6EC] text-[#C08436]">
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-white sm:text-2xl">
-                  KisanMart Moderation & Admin Console
+                <h1 className="font-editorial text-xl font-bold text-[#1C271E] sm:text-2xl">
+                  KisanMart Moderation &amp; Admin Console
                 </h1>
-                <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-300">
+                <span className="rounded-full bg-[#FDF3F1] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#B85343] uppercase">
                   Restricted
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-slate-400">
+              <p className="mt-0.5 text-xs text-[#5C665D]">
                 Signed in as {adminName} ({adminEmail ?? "ADMIN"})
               </p>
             </div>
@@ -208,7 +211,7 @@ export default function AdminConsoleClient({
             <button
               type="button"
               onClick={loadAdminData}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:border-emerald-500/40 hover:text-emerald-300"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E2D5] bg-[#F5F1E8] px-3.5 py-2 text-xs font-semibold text-[#1C271E] hover:bg-[#ECE6D8]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
@@ -216,7 +219,7 @@ export default function AdminConsoleClient({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#B85343] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
             >
               <LogOut className="h-4 w-4" />
               Sign Out
@@ -226,92 +229,92 @@ export default function AdminConsoleClient({
 
         {/* Top KPI Metrics */}
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="rounded-2xl border border-[#E8E2D5] bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between text-xs text-[#5C665D]">
               <span>Total Registered Farmers</span>
-              <Users className="h-4 w-4 text-emerald-400" />
+              <Users className="h-4 w-4 text-[#4D7055]" />
             </div>
-            <p className="mt-2 font-mono text-3xl font-bold text-white">
+            <p className="mt-2 text-3xl font-bold text-[#1C271E] tabular-nums">
               {stats.totalFarmers}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Verified Golas & Mills</span>
-              <Store className="h-4 w-4 text-teal-400" />
+          <div className="rounded-2xl border border-[#E8E2D5] bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between text-xs text-[#5C665D]">
+              <span>Verified Golas &amp; Mills</span>
+              <Store className="h-4 w-4 text-[#4D7055]" />
             </div>
-            <p className="mt-2 font-mono text-3xl font-bold text-emerald-400">
+            <p className="mt-2 text-3xl font-bold text-[#2D5A3A] tabular-nums">
               {stats.verifiedTraders}
-              <span className="ml-1.5 text-sm font-normal text-slate-500">
+              <span className="ml-1.5 text-sm font-normal text-[#7D887E]">
                 / {stats.registeredTraders}
               </span>
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="rounded-2xl border border-[#E8E2D5] bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between text-xs text-[#5C665D]">
               <span>Active Crop Volume</span>
-              <Wheat className="h-4 w-4 text-emerald-300" />
+              <Wheat className="h-4 w-4 text-[#4D7055]" />
             </div>
-            <p className="mt-2 font-mono text-3xl font-bold text-white">
+            <p className="mt-2 text-3xl font-bold text-[#1C271E] tabular-nums">
               {stats.activeCropVolumeQtl}{" "}
-              <span className="text-sm font-normal text-slate-400">Qtl</span>
+              <span className="text-sm font-normal text-[#7D887E]">Qtl</span>
             </p>
           </div>
 
-          <div className="rounded-2xl border border-amber-500/35 bg-amber-950/20 p-5">
-            <div className="flex items-center justify-between text-xs text-amber-300">
+          <div className="rounded-2xl border border-[#C08436]/35 bg-[#FDF6EC] p-5 shadow-sm">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#9A6623]">
               <span>Pending Trader Verifications</span>
-              <AlertTriangle className="h-4 w-4 text-amber-400" />
+              <AlertTriangle className="h-4 w-4 text-[#C08436]" />
             </div>
-            <p className="mt-2 font-mono text-3xl font-bold text-amber-300">
+            <p className="mt-2 text-3xl font-bold text-[#9A6623] tabular-nums">
               {stats.pendingVerifications}
             </p>
           </div>
         </div>
 
         {/* Moderation Tabs */}
-        <div className="mt-8 flex flex-wrap gap-2 rounded-2xl border border-slate-800 bg-slate-950/90 p-2">
+        <div className="mt-8 flex flex-wrap gap-2 rounded-2xl border border-[#E8E2D5] bg-white p-2 shadow-sm">
           <button
             type="button"
             onClick={() => setActiveTab("dealers")}
-            className={`rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+            className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-500 sm:text-sm ${
               activeTab === "dealers"
-                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                : "text-slate-400 hover:text-white border border-transparent"
+                ? "bg-[#4D7055] text-white"
+                : "text-[#5C665D] hover:bg-[#F5F1E8] hover:text-[#1C271E]"
             }`}
           >
-            व्यापारी सत्यापन (Trader Verification)
+            Trader Verification
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("listings")}
-            className={`rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+            className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-500 sm:text-sm ${
               activeTab === "listings"
-                ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                : "text-slate-400 hover:text-white border border-transparent"
+                ? "bg-[#4D7055] text-white"
+                : "text-[#5C665D] hover:bg-[#F5F1E8] hover:text-[#1C271E]"
             }`}
           >
-            फसल लिस्टिंग मॉडरेशन (Listing Moderation)
+            Listing Moderation
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("rates")}
-            className={`rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+            className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-500 sm:text-sm ${
               activeTab === "rates"
-                ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
-                : "text-slate-400 hover:text-white border border-transparent"
+                ? "bg-[#4D7055] text-white"
+                : "text-[#5C665D] hover:bg-[#F5F1E8] hover:text-[#1C271E]"
             }`}
           >
-            खरीद भाव मॉडरेशन (Dealer Rates)
+            Dealer Rates
           </button>
         </div>
 
         {/* Tab Content */}
-        <div className="mt-6 rounded-3xl border border-slate-800 bg-slate-950/85 p-5 sm:p-6">
+        <div className="mt-6 rounded-3xl border border-[#E8E2D5] bg-white p-5 shadow-sm sm:p-6">
           {loading ? (
-            <div className="flex items-center justify-center gap-2 py-16 text-sm text-emerald-300">
+            <div className="flex items-center justify-center gap-2 py-16 text-sm text-[#4D7055]">
               <Loader2 className="h-5 w-5 animate-spin" />
               Loading moderation records...
             </div>
@@ -319,38 +322,38 @@ export default function AdminConsoleClient({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                    <th className="pb-3 pr-4">Business Name</th>
-                    <th className="pb-3 pr-4">Type</th>
-                    <th className="pb-3 pr-4">Contact</th>
-                    <th className="pb-3 pr-4">District / Pin</th>
-                    <th className="pb-3 pr-4">Status</th>
+                  <tr className="border-b border-[#ECE7DC] text-[11px] tracking-wider text-[#7D887E] uppercase">
+                    <th className="pr-4 pb-3">Business Name</th>
+                    <th className="pr-4 pb-3">Type</th>
+                    <th className="pr-4 pb-3">Contact</th>
+                    <th className="pr-4 pb-3">District / Pin</th>
+                    <th className="pr-4 pb-3">Status</th>
                     <th className="pb-3 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-[#ECE7DC]">
                   {dealers.map((dealer) => (
-                    <tr key={dealer.id} className="hover:bg-slate-900/40">
-                      <td className="py-3.5 pr-4 font-semibold text-white">
+                    <tr key={dealer.id} className="hover:bg-[#FAFAF7]">
+                      <td className="py-3.5 pr-4 font-bold text-[#1C271E]">
                         {dealer.businessName || dealer.name}
                       </td>
-                      <td className="py-3.5 pr-4 text-slate-300">
+                      <td className="py-3.5 pr-4 text-[#5C665D]">
                         {dealer.businessType || "GOLA_TRADER"}
                       </td>
-                      <td className="py-3.5 pr-4 font-mono text-slate-300">
+                      <td className="py-3.5 pr-4 text-[#5C665D] tabular-nums">
                         {dealer.phone}
                       </td>
-                      <td className="py-3.5 pr-4 text-slate-400">
+                      <td className="py-3.5 pr-4 text-[#5C665D]">
                         {dealer.district || "—"} ({dealer.pincode || "—"})
                       </td>
                       <td className="py-3.5 pr-4">
                         {dealer.verified ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF1EC] px-2.5 py-0.5 text-[10px] font-bold text-[#2D5A3A]">
                             <BadgeCheck className="h-3 w-3" />
                             Verified
                           </span>
                         ) : (
-                          <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
+                          <span className="rounded-full bg-[#FDF6EC] px-2.5 py-0.5 text-[10px] font-bold text-[#9A6623]">
                             Pending
                           </span>
                         )}
@@ -359,15 +362,15 @@ export default function AdminConsoleClient({
                         <button
                           type="button"
                           onClick={() => handleToggleVerify(dealer)}
-                          className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                          className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-500 ${
                             dealer.verified
-                              ? "border border-rose-500/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500 hover:text-white"
-                              : "border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950"
+                              ? "bg-[#FDF3F1] text-[#B85343] hover:bg-[#B85343] hover:text-white"
+                              : "bg-[#4D7055] text-white hover:bg-[#3E5C46]"
                           }`}
                         >
                           {dealer.verified
                             ? "Revoke"
-                            : "Verify Trader / सत्यापन करें"}
+                            : "Verify Trader"}
                         </button>
                       </td>
                     </tr>
@@ -379,17 +382,17 @@ export default function AdminConsoleClient({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                    <th className="pb-3 pr-4">Crop & Photo</th>
-                    <th className="pb-3 pr-4">Farmer & Phone</th>
-                    <th className="pb-3 pr-4">Location</th>
-                    <th className="pb-3 pr-4">Price / Qty</th>
+                  <tr className="border-b border-[#ECE7DC] text-[11px] tracking-wider text-[#7D887E] uppercase">
+                    <th className="pr-4 pb-3">Crop &amp; Photo</th>
+                    <th className="pr-4 pb-3">Farmer &amp; Phone</th>
+                    <th className="pr-4 pb-3">Location</th>
+                    <th className="pr-4 pb-3">Price / Qty</th>
                     <th className="pb-3 text-right">Moderation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-[#ECE7DC]">
                   {listings.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-900/40">
+                    <tr key={item.id} className="hover:bg-[#FAFAF7]">
                       <td className="py-3.5 pr-4">
                         <div className="flex items-center gap-3">
                           {item.imageUrl ? (
@@ -397,40 +400,39 @@ export default function AdminConsoleClient({
                             <img
                               src={item.imageUrl}
                               alt={item.cropName}
-                              className="h-10 w-10 rounded-lg border border-slate-700 object-cover"
+                              className="h-10 w-10 rounded-lg border border-[#E8E2D5] object-cover"
                             />
                           ) : (
-                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-emerald-400">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF1EC] text-[#4D7055]">
                               <Wheat className="h-4 w-4" />
                             </div>
                           )}
                           <div>
-                            <p className="font-semibold text-white">
+                            <p className="font-bold text-[#1C271E]">
                               {item.cropName}
                             </p>
-                            <p className="text-[11px] text-slate-400">
+                            <p className="text-[11px] text-[#7D887E]">
                               {item.variety || item.status}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <p className="font-medium text-slate-200">
+                        <p className="font-semibold text-[#1C271E]">
                           {item.farmerName}
                         </p>
-                        <p className="font-mono text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[#5C665D] tabular-nums">
                           {item.farmerPhone}
                         </p>
                       </td>
-                      <td className="py-3.5 pr-4 text-slate-400">
+                      <td className="py-3.5 pr-4 text-[#5C665D]">
                         {item.village}, {item.district}
                       </td>
-                      <td className="py-3.5 pr-4 font-mono">
-                        <span className="inline-flex items-center font-bold text-emerald-400">
-                          <IndianRupee className="h-3 w-3" />
-                          {formatINR(item.expectedPrice)}/Qtl
+                      <td className="py-3.5 pr-4 tabular-nums">
+                        <span className="font-bold text-[#2D5A3A]">
+                          ₹{formatINR(item.expectedPrice)}/Qtl
                         </span>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[#7D887E]">
                           {item.quantityQuintal} Qtl
                         </p>
                       </td>
@@ -438,10 +440,10 @@ export default function AdminConsoleClient({
                         <button
                           type="button"
                           onClick={() => handleDelete("listing", item.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500 hover:text-white"
+                          className="inline-flex items-center gap-1 rounded-xl bg-[#B85343] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
-                          Delete Listing / हटाएं
+                          Delete Listing
                         </button>
                       </td>
                     </tr>
@@ -453,39 +455,39 @@ export default function AdminConsoleClient({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                    <th className="pb-3 pr-4">Dealer / Business</th>
-                    <th className="pb-3 pr-4">Commodity</th>
-                    <th className="pb-3 pr-4">Buying Rate</th>
-                    <th className="pb-3 pr-4">Min Lot / Terms</th>
+                  <tr className="border-b border-[#ECE7DC] text-[11px] tracking-wider text-[#7D887E] uppercase">
+                    <th className="pr-4 pb-3">Dealer / Business</th>
+                    <th className="pr-4 pb-3">Commodity</th>
+                    <th className="pr-4 pb-3">Buying Rate</th>
+                    <th className="pr-4 pb-3">Min Lot / Terms</th>
                     <th className="pb-3 text-right">Moderation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-[#ECE7DC]">
                   {rates.map((rate) => (
-                    <tr key={rate.id} className="hover:bg-slate-900/40">
+                    <tr key={rate.id} className="hover:bg-[#FAFAF7]">
                       <td className="py-3.5 pr-4">
-                        <p className="font-semibold text-white">
+                        <p className="font-bold text-[#1C271E]">
                           {rate.buyer.businessName || rate.buyer.name}
                         </p>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[#7D887E]">
                           {rate.buyer.district || "—"}
                         </p>
                       </td>
-                      <td className="py-3.5 pr-4 font-semibold text-emerald-300">
+                      <td className="py-3.5 pr-4 font-semibold text-[#2D5A3A]">
                         {rate.commodity.name} ({rate.commodity.hindiName})
                       </td>
-                      <td className="py-3.5 pr-4 font-mono font-bold text-white">
+                      <td className="py-3.5 pr-4 font-bold text-[#1C271E] tabular-nums">
                         ₹{formatINR(rate.buyingPrice)}/Qtl
                       </td>
-                      <td className="py-3.5 pr-4 text-slate-400">
+                      <td className="py-3.5 pr-4 text-[#5C665D]">
                         {rate.minQuantityQtl} Qtl • {rate.paymentTerms}
                       </td>
                       <td className="py-3.5 text-right">
                         <button
                           type="button"
                           onClick={() => handleDelete("procurement", rate.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500 hover:text-white"
+                          className="inline-flex items-center gap-1 rounded-xl bg-[#B85343] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete

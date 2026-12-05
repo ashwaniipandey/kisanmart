@@ -14,6 +14,7 @@ export interface CalculateRequestBody {
   cropName: string;
   quantityQtl: number;
   userDistrict?: string;
+  userCoords?: { lat: number; lng: number } | null;
   dieselMultiplier?: number;
 }
 
@@ -67,6 +68,14 @@ export async function POST(request: Request) {
       typeof body.userDistrict === "string" && body.userDistrict.trim().length > 0
         ? body.userDistrict.trim()
         : "Varanasi";
+    const userCoords =
+      body.userCoords &&
+      typeof body.userCoords.lat === "number" &&
+      typeof body.userCoords.lng === "number" &&
+      Number.isFinite(body.userCoords.lat) &&
+      Number.isFinite(body.userCoords.lng)
+        ? { lat: body.userCoords.lat, lng: body.userCoords.lng }
+        : null;
     const rawMultiplier = Number(body.dieselMultiplier);
     const dieselMultiplier =
       Number.isFinite(rawMultiplier) && rawMultiplier >= 0.8 && rawMultiplier <= 2.0
@@ -202,7 +211,8 @@ export async function POST(request: Request) {
     const calculated: MandiCalculationResult[] = rows.map((row) => {
       const distanceKm = getDistanceKmForMandi(
         { name: row.mandiName, latitude: row.latitude, longitude: row.longitude },
-        userDistrict
+        userDistrict,
+        userCoords
       );
       const baseLoadingCharge = FREIGHT_BASE_LOADING_CHARGE;
       const variableTransportCost = Math.round(

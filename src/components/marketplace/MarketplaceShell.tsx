@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import HorizonCanvas from "@/components/HorizonCanvas";
+import { useLanguage } from "@/context/LanguageContext";
+import TopographicBackground from "@/components/layout/TopographicBackground";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
+import NetProfitCalculator from "@/components/calculator/NetProfitCalculator";
 import MandiLocatorSection from "@/components/map/MandiLocatorSection";
 import AIForecastCard from "@/components/dashboard/AIForecastCard";
 import HowItWorksSection from "@/components/HowItWorksSection";
@@ -25,12 +27,28 @@ import type {
 } from "@/lib/marketplace-data";
 
 export default function MarketplaceShell() {
+  const { t } = useLanguage();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeMarketTab, setActiveMarketTab] = useState<
     "farmer_listings" | "dealer_rates"
   >("farmer_listings");
   const [calculatorDistrict, setCalculatorDistrict] =
     useState<SupportedDistrict>("Varanasi");
+  const [userCoords, setUserCoords] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
+  const [focusedMandiName, setFocusedMandiName] = useState<string | null>(null);
+  const [focusNonce, setFocusNonce] = useState(0);
+
+  const handleSelectMandi = useCallback((mandiName: string) => {
+    setFocusedMandiName(mandiName);
+    setFocusNonce((n) => n + 1);
+    const locatorEl = document.getElementById("locator");
+    if (locatorEl) {
+      locatorEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
 
   const [listings, setListings] = useState<CropListingDTO[]>([]);
   const [listingsLoading, setListingsLoading] = useState(true);
@@ -190,52 +208,54 @@ export default function MarketplaceShell() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#020617] text-slate-100">
-      <HorizonCanvas />
-      {/* Agri-Radar Concentric Rings & Tactical Crosshair Overlay */}
-      <div
-        aria-hidden="true"
-        className="agri-radar-overlay pointer-events-none fixed inset-0 z-[1] overflow-hidden"
-      >
-        <div className="agri-radar-ring absolute top-[18%] left-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full" />
-        <div className="agri-radar-ring absolute top-[18%] left-1/2 h-[860px] w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
-        <div className="agri-radar-ring absolute top-[18%] left-1/2 h-[1240px] w-[1240px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-40" />
-      </div>
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#FBF9F4] text-[#1C271E]">
+      <TopographicBackground />
       <Navbar onSellCropClick={() => setIsModalOpen(true)} />
       <main className="w-full">
         <HeroSection
           onSellCropClick={() => setIsModalOpen(true)}
           selectedDistrict={calculatorDistrict}
-          onDistrictChange={setCalculatorDistrict}
+          onDistrictChange={(d) => {
+            setUserCoords(null);
+            setCalculatorDistrict(d);
+          }}
+          userCoords={userCoords}
+          onSelectMandi={handleSelectMandi}
         />
-        <MandiLocatorSection onDistrictDetected={setCalculatorDistrict} />
+        <NetProfitCalculator />
+        <MandiLocatorSection
+          onDistrictDetected={setCalculatorDistrict}
+          onCoordsDetected={setUserCoords}
+          focusedMandiName={focusedMandiName}
+          focusNonce={focusNonce}
+        />
         <AIForecastCard />
         <HowItWorksSection />
 
-        {/* Marketplace View Switcher: Farmer Listings vs Dealer Procurement Rates */}
-        <div className="relative z-10 mx-auto w-full max-w-[1536px] px-4 pt-8 sm:px-8 lg:px-12">
-          <div className="inline-flex w-full flex-wrap items-center justify-center gap-2 rounded-2xl border border-emerald-500/25 bg-slate-950/85 p-2 backdrop-blur-xl sm:w-auto">
+        {/* Marketplace View Switcher */}
+        <div className="relative z-10 mx-auto w-full max-w-[1536px] px-6 pt-8 lg:px-12">
+          <div className="inline-flex w-full flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#E8E2D5] bg-white p-1.5 shadow-sm sm:w-auto">
             <button
               type="button"
               onClick={() => setActiveMarketTab("farmer_listings")}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+              className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-500 sm:text-sm ${
                 activeMarketTab === "farmer_listings"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.35)]"
-                  : "text-slate-300 hover:bg-slate-900 hover:text-white"
+                  ? "bg-[#4D7055] text-white shadow-sm"
+                  : "text-[#5C665D] hover:bg-[#F5F1E8] hover:text-[#1C271E]"
               }`}
             >
-              🌾 किसान फसलें (Farmer Listings)
+              {t.marketplace.tabFarmerListings}
             </button>
             <button
               type="button"
               onClick={() => setActiveMarketTab("dealer_rates")}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+              className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-500 sm:text-sm ${
                 activeMarketTab === "dealer_rates"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.35)]"
-                  : "text-slate-300 hover:bg-slate-900 hover:text-white"
+                  ? "bg-[#4D7055] text-white shadow-sm"
+                  : "text-[#5C665D] hover:bg-[#F5F1E8] hover:text-[#1C271E]"
               }`}
             >
-              🏬 व्यापारी खरीद भाव (Dealer Procurement Rates)
+              {t.marketplace.tabDealerRates}
             </button>
           </div>
         </div>
@@ -271,6 +291,7 @@ export default function MarketplaceShell() {
             <ProcurementRatesFeed farmerDistrict={calculatorDistrict} />
           </div>
         )}
+
         <VerifiedBuyersSection buyers={buyers} loading={buyersLoading} />
         <RoleShowcaseSection onSellCropClick={() => setIsModalOpen(true)} />
         <TacticalCTABanner />

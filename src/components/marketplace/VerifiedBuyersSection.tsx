@@ -34,26 +34,24 @@ export default function VerifiedBuyersSection({
   return (
     <section
       id="buyers"
-      className="relative z-10 mx-auto w-full max-w-[1536px] px-4 py-16 sm:px-8 lg:px-12 lg:py-24"
+      className="relative z-10 mx-auto w-full max-w-[1536px] px-6 py-16 lg:px-12 lg:py-24"
     >
       {/* Header */}
       <div className="max-w-2xl">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-teal-300">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0EBE1] px-3.5 py-1 text-xs font-semibold text-[#4A574C]">
           {t.buyers.badge}
         </span>
-        <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        <h2 className="font-editorial mt-3 text-3xl font-bold tracking-tight text-[#1C271E] sm:text-4xl">
           {t.buyers.titleStart}{" "}
-          <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">
-            {t.buyers.titleHighlight}
-          </span>
+          <span className="text-[#4D7055]">{t.buyers.titleHighlight}</span>
         </h2>
-        <p className="mt-2 text-sm text-slate-400 sm:text-base">
+        <p className="mt-2 text-sm text-[#5C665D] sm:text-base">
           {t.buyers.subtitle}
         </p>
       </div>
 
       {loading ? (
-        <div className="mt-10 flex items-center justify-center gap-2 py-12 text-sm text-teal-300">
+        <div className="mt-10 flex items-center justify-center gap-2 py-12 text-sm text-[#4D7055]">
           <Loader2 className="h-5 w-5 animate-spin" />
           {t.buyers.loading}
         </div>
@@ -62,61 +60,61 @@ export default function VerifiedBuyersSection({
           {buyers.map((buyer, idx) => (
             <motion.div
               key={buyer.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 24, scale: 0.99 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, delay: Math.min(idx * 0.06, 0.25) }}
-              className="flex flex-col justify-between rounded-3xl border border-slate-800/90 bg-slate-950/75 p-5 backdrop-blur-xl transition-all duration-300 hover:border-teal-500/40 hover:shadow-[0_0_32px_rgba(20,184,166,0.12)]"
+              transition={{
+                duration: 0.65,
+                delay: Math.min(idx * 0.08, 0.32),
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="flex flex-col justify-between rounded-2xl border border-[#E8E2D5] bg-white p-5 shadow-[0_4px_20px_-2px_rgba(45,55,45,0.04)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:shadow-[0_12px_30px_-4px_rgba(45,55,45,0.08)]"
             >
               <div>
-                {/* Top Row: Buyer Type & Rating */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900 px-3 py-1 text-[11px] font-semibold text-slate-300">
-                    <Building2 className="h-3.5 w-3.5 text-teal-400" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F1E8] px-3 py-1 text-[11px] font-semibold text-[#5C665D]">
+                    <Building2 className="h-3.5 w-3.5 text-[#4D7055]" />
                     {buyer.buyerType}
                   </span>
 
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF1EC] px-2.5 py-0.5 text-[11px] font-bold text-[#2D5A3A]">
                       <BadgeCheck className="h-3.5 w-3.5" />
                       {t.buyers.verified}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-amber-300">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C08436] tabular-nums">
+                      <Star className="h-3.5 w-3.5 fill-[#C08436] text-[#C08436]" />
                       {buyer.rating.toFixed(1)}
                     </span>
                   </div>
                 </div>
 
-                {/* Company & Contact */}
-                <h3 className="mt-4 text-lg font-bold text-white">
+                <h3 className="mt-4 text-lg font-bold text-[#1C271E]">
                   {buyer.companyName}
                 </h3>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[#5C665D]">
                   {t.buyers.contact}{" "}
-                  <span className="font-medium text-slate-200">
+                  <span className="font-semibold text-[#1C271E]">
                     {buyer.contactPerson}
                   </span>
                 </p>
 
-                {/* Location */}
-                <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-400">
-                  <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+                <div className="mt-3 flex items-center gap-1.5 text-xs text-[#5C665D]">
+                  <MapPin className="h-3.5 w-3.5 text-[#4D7055]" />
                   <span>
                     {buyer.district}, {buyer.state}
                   </span>
                 </div>
 
-                {/* Target Crops */}
                 <div className="mt-4">
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                  <p className="text-[10px] font-medium tracking-wider text-[#7D887E] uppercase">
                     {t.buyers.activelyBuying}
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {buyer.targetCrops.map((crop) => (
                       <span
                         key={crop}
-                        className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300"
+                        className="rounded-lg bg-[#EAF1EC] px-2.5 py-1 text-[11px] font-semibold text-[#2D5A3A]"
                       >
                         {crop}
                       </span>
@@ -125,12 +123,11 @@ export default function VerifiedBuyersSection({
                 </div>
               </div>
 
-              {/* Actions */}
-              <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-slate-800/80 pt-4">
+              <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#ECE7DC] pt-4">
                 <a
                   href={`tel:${buyer.phone}`}
                   onClick={() => toast.info(t.toasts.calling)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2.5 text-xs font-semibold text-slate-200 transition-colors hover:border-teal-500/40 hover:text-teal-300"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#4D7055] px-3 py-2.5 text-xs font-semibold text-white transition-all duration-500 hover:bg-[#3E5C46] active:scale-[0.97]"
                 >
                   <Phone className="h-3.5 w-3.5" />
                   {t.buyers.callBuyer}
@@ -140,9 +137,9 @@ export default function VerifiedBuyersSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => toast.success(t.toasts.whatsapp)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-500/40 px-3 py-2.5 text-xs font-semibold text-emerald-300 transition-all hover:from-emerald-500 hover:to-teal-500 hover:text-slate-950"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DCD6C8] bg-white px-3 py-2.5 text-xs font-semibold text-[#1C271E] transition-all duration-500 hover:bg-[#F5F1E8] active:scale-[0.97]"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" />
+                  <MessageCircle className="h-3.5 w-3.5 text-[#4D7055]" />
                   {t.buyers.connect}
                 </a>
               </div>

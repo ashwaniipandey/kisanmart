@@ -62,7 +62,11 @@ export default function CreateListingModal({
 
   const handleFileSelect = (file: File | null) => {
     if (!file) return;
-    if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type)) {
+    if (
+      !["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+        file.type
+      )
+    ) {
       setError("Please select a JPG, PNG, or WebP image.");
       return;
     }
@@ -189,56 +193,54 @@ export default function CreateListingModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={resetAndClose}
-            className="fixed inset-0 bg-slate-950/80 backdrop-blur-md"
+            className="fixed inset-0 bg-[#1C271E]/35 backdrop-blur-sm"
           />
 
           {/* Modal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-emerald-500/30 bg-slate-950/95 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.85),0_0_40px_rgba(16,185,129,0.18)]"
+            exit={{ opacity: 0, scale: 0.96, y: 16 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#E8E2D5] bg-white p-6 shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[#ECE7DC] pb-4">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF1EC] px-2.5 py-0.5 text-[11px] font-bold text-[#2D5A3A]">
                   {t.modal.stepLabel} {step} {t.modal.stepOf}
                 </span>
-                <h3 className="mt-2 text-xl font-bold text-white">
+                <h3 className="font-editorial mt-2 text-xl font-bold text-[#1C271E]">
                   {t.modal.title}
                 </h3>
-                <p className="text-xs text-slate-400">
-                  {t.modal.subtitle}
-                </p>
+                <p className="text-xs text-[#5C665D]">{t.modal.subtitle}</p>
               </div>
               <button
                 type="button"
                 onClick={resetAndClose}
                 aria-label="Close modal"
-                className="rounded-xl border border-slate-800 bg-slate-900 p-2 text-slate-400 transition-colors hover:border-emerald-500/40 hover:text-white"
+                className="rounded-xl border border-[#E8E2D5] bg-[#F5F1E8] p-2 text-[#5C665D] transition-colors hover:text-[#1C271E]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Step Progress Bar */}
+            {/* Step Progress */}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <div
-                className={`h-1.5 rounded-full transition-colors ${
-                  step >= 1 ? "bg-emerald-400" : "bg-slate-800"
+                className={`h-1.5 rounded-full transition-colors duration-500 ${
+                  step >= 1 ? "bg-[#4D7055]" : "bg-[#E8E2D5]"
                 }`}
               />
               <div
-                className={`h-1.5 rounded-full transition-colors ${
-                  step === 2 ? "bg-teal-400" : "bg-slate-800"
+                className={`h-1.5 rounded-full transition-colors duration-500 ${
+                  step === 2 ? "bg-[#4D7055]" : "bg-[#E8E2D5]"
                 }`}
               />
             </div>
 
             {error && (
-              <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-200">
+              <div className="mt-4 rounded-xl border border-[#B85343]/30 bg-[#FDF3F1] px-3.5 py-2.5 text-xs font-medium text-[#B85343]">
                 {error}
               </div>
             )}
@@ -246,21 +248,20 @@ export default function CreateListingModal({
             <form onSubmit={handleSubmit} className="mt-5">
               {step === 1 ? (
                 <div className="flex flex-col gap-4">
-                  {/* Crop Selection */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#5C665D]">
                       {t.modal.selectCrop}
                     </label>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                       {CROPS.map((c) => (
                         <button
                           key={c}
                           type="button"
                           onClick={() => setCropName(c)}
-                          className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition-all ${
+                          className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition-all duration-500 ${
                             cropName === c
-                              ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.2)]"
-                              : "border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                              ? "bg-[#4D7055] text-white shadow-sm"
+                              : "border border-[#E8E2D5] bg-[#F5F1E8] text-[#5C665D] hover:text-[#1C271E]"
                           }`}
                         >
                           <Wheat className="h-3.5 w-3.5" />
@@ -270,11 +271,10 @@ export default function CreateListingModal({
                     </div>
                   </div>
 
-                  {/* Variety */}
                   <div>
                     <label
                       htmlFor="listing-variety"
-                      className="mb-1.5 block text-xs font-medium text-slate-300"
+                      className="mb-1.5 block text-xs font-semibold text-[#5C665D]"
                     >
                       {t.modal.variety}
                     </label>
@@ -284,16 +284,15 @@ export default function CreateListingModal({
                       placeholder="e.g. Sharbati, Basmati 1509, Pusa Bold"
                       value={variety}
                       onChange={(e) => setVariety(e.target.value)}
-                      className="w-full rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-400"
+                      className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm text-[#1C271E] placeholder-[#7D887E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
                     />
                   </div>
 
-                  {/* Quantity & Price */}
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label
                         htmlFor="listing-qty"
-                        className="mb-1.5 block text-xs font-medium text-slate-300"
+                        className="mb-1.5 block text-xs font-semibold text-[#5C665D]"
                       >
                         {t.modal.quantity}
                       </label>
@@ -304,13 +303,13 @@ export default function CreateListingModal({
                         required
                         value={quantityQuintal}
                         onChange={(e) => setQuantityQuintal(e.target.value)}
-                        className="w-full rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5 font-mono text-sm text-white outline-none focus:border-emerald-400"
+                        className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm font-semibold text-[#1C271E] tabular-nums outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="listing-price"
-                        className="mb-1.5 block text-xs font-medium text-slate-300"
+                        className="mb-1.5 block text-xs font-semibold text-[#5C665D]"
                       >
                         {t.modal.expectedPrice}
                       </label>
@@ -321,42 +320,42 @@ export default function CreateListingModal({
                         required
                         value={expectedPrice}
                         onChange={(e) => setExpectedPrice(e.target.value)}
-                        className="w-full rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5 font-mono text-sm text-white outline-none focus:border-emerald-400"
+                        className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm font-semibold text-[#1C271E] tabular-nums outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
                       />
                     </div>
                   </div>
 
-                  {/* Quality Grade */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#5C665D]">
                       {t.modal.qualityGrade}
                     </label>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div className="grid grid-cols-3 gap-2">
                       {GRADES.map((g) => (
                         <button
                           key={g.value}
                           type="button"
                           onClick={() => setQuality(g.value)}
-                          className={`rounded-xl border p-2.5 text-left transition-all ${
+                          className={`rounded-xl border p-2.5 text-left transition-all duration-500 ${
                             quality === g.value
-                              ? "border-teal-400/60 bg-teal-500/15 text-teal-200"
-                              : "border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700"
+                              ? "border-[#4D7055] bg-[#EAF1EC] text-[#2D5A3A]"
+                              : "border-[#E8E2D5] bg-[#FAFAF7] text-[#5C665D] hover:bg-[#F5F1E8]"
                           }`}
                         >
-                          <p className="text-xs font-semibold">{g.label}</p>
-                          <p className="mt-0.5 text-[10px] opacity-75">{g.hint}</p>
+                          <p className="text-xs font-bold">{g.label}</p>
+                          <p className="mt-0.5 text-[10px] opacity-80">
+                            {g.hint}
+                          </p>
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {/* Crop Image Drag & Drop / File Selector */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#5C665D]">
                       Crop Photo (Optional, max 5MB)
                     </label>
                     {imagePreview ? (
-                      <div className="relative overflow-hidden rounded-2xl border border-emerald-500/40 bg-slate-900">
+                      <div className="relative overflow-hidden rounded-2xl border border-[#E8E2D5] bg-[#F3EFE6]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={imagePreview}
@@ -367,7 +366,7 @@ export default function CreateListingModal({
                           type="button"
                           onClick={removeImage}
                           aria-label="Remove image"
-                          className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-xl border border-rose-500/50 bg-slate-950/85 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500 hover:text-white"
+                          className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-xl bg-[#B85343] px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90"
                         >
                           <Trash2 className="h-3 w-3" />
                           Remove
@@ -388,12 +387,12 @@ export default function CreateListingModal({
                         }}
                         className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-4 text-center transition-colors ${
                           dragOver
-                            ? "border-emerald-400 bg-emerald-500/10"
-                            : "border-slate-700 bg-slate-900/60 hover:border-emerald-500/50"
+                            ? "border-[#4D7055] bg-[#EAF1EC]"
+                            : "border-[#DCD6C8] bg-[#FAFAF7] hover:border-[#4D7055]"
                         }`}
                       >
-                        <ImagePlus className="h-5 w-5 text-emerald-400" />
-                        <span className="mt-1.5 text-xs font-medium text-slate-300">
+                        <ImagePlus className="h-5 w-5 text-[#4D7055]" />
+                        <span className="mt-1.5 text-xs font-medium text-[#5C665D]">
                           Click or drag & drop grain photo (JPG, PNG, WebP)
                         </span>
                         <input
@@ -408,24 +407,23 @@ export default function CreateListingModal({
                     )}
                   </div>
 
-                  {/* Farm Pickup Toggle */}
-                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 px-3.5 py-2.5">
-                    <span className="flex items-center gap-2 text-xs font-medium text-slate-300">
-                      <Truck className="h-4 w-4 text-emerald-400" />
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5">
+                    <span className="flex items-center gap-2 text-xs font-medium text-[#5C665D]">
+                      <Truck className="h-4 w-4 text-[#4D7055]" />
                       {t.modal.farmPickupLabel}
                     </span>
                     <input
                       type="checkbox"
                       checked={pickupAvailable}
                       onChange={(e) => setPickupAvailable(e.target.checked)}
-                      className="h-4 w-4 accent-emerald-500"
+                      className="h-4 w-4 accent-[#4D7055]"
                     />
                   </label>
 
                   <button
                     type="button"
                     onClick={handleNextStep}
-                    className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-sm font-bold text-slate-950 shadow-[0_0_24px_rgba(16,185,129,0.4)] transition-all hover:brightness-110"
+                    className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#4D7055] py-3 text-sm font-semibold text-white transition-all duration-500 hover:bg-[#3E5C46] active:scale-[0.97]"
                   >
                     {t.modal.continueBtn}
                     <ArrowRight className="h-4 w-4" />
@@ -433,13 +431,12 @@ export default function CreateListingModal({
                 </div>
               ) : (
                 <div className="flex flex-col gap-4">
-                  {/* Farmer Name */}
                   <div>
                     <label
                       htmlFor="farmer-name"
-                      className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-300"
+                      className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#5C665D]"
                     >
-                      <User className="h-3.5 w-3.5 text-emerald-400" />
+                      <User className="h-3.5 w-3.5 text-[#4D7055]" />
                       {t.modal.farmerName}
                     </label>
                     <input
@@ -449,17 +446,16 @@ export default function CreateListingModal({
                       placeholder="e.g. Ramesh Yadav"
                       value={farmerName}
                       onChange={(e) => setFarmerName(e.target.value)}
-                      className="w-full rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-400"
+                      className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm text-[#1C271E] placeholder-[#7D887E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
                     />
                   </div>
 
-                  {/* Mobile Number */}
                   <div>
                     <label
                       htmlFor="farmer-phone"
-                      className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-300"
+                      className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#5C665D]"
                     >
-                      <Phone className="h-3.5 w-3.5 text-emerald-400" />
+                      <Phone className="h-3.5 w-3.5 text-[#4D7055]" />
                       {t.modal.mobile}
                     </label>
                     <input
@@ -469,18 +465,17 @@ export default function CreateListingModal({
                       placeholder="e.g. 9839112233"
                       value={farmerPhone}
                       onChange={(e) => setFarmerPhone(e.target.value)}
-                      className="w-full rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5 font-mono text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-400"
+                      className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm font-semibold text-[#1C271E] tabular-nums placeholder-[#7D887E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
                     />
                   </div>
 
-                  {/* Village & District */}
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label
                         htmlFor="farmer-village"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-300"
+                        className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#5C665D]"
                       >
-                        <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+                        <MapPin className="h-3.5 w-3.5 text-[#4D7055]" />
                         {t.modal.village}
                       </label>
                       <input
@@ -490,13 +485,13 @@ export default function CreateListingModal({
                         placeholder="e.g. Ramnagar"
                         value={village}
                         onChange={(e) => setVillage(e.target.value)}
-                        className="w-full rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-400"
+                        className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm text-[#1C271E] placeholder-[#7D887E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="farmer-district"
-                        className="mb-1.5 block text-xs font-medium text-slate-300"
+                        className="mb-1.5 block text-xs font-semibold text-[#5C665D]"
                       >
                         {t.modal.district}
                       </label>
@@ -504,7 +499,7 @@ export default function CreateListingModal({
                         id="farmer-district"
                         value={district}
                         onChange={(e) => setDistrict(e.target.value)}
-                        className="w-full rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-400"
+                        className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm font-medium text-[#1C271E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
                       >
                         {DISTRICTS.map((d) => (
                           <option key={d} value={d}>
@@ -515,24 +510,23 @@ export default function CreateListingModal({
                     </div>
                   </div>
 
-                  {/* Summary Pill */}
-                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-950/25 p-3 text-xs text-emerald-200">
+                  <div className="rounded-xl bg-[#EAF1EC] p-3 text-xs text-[#2D5A3A]">
                     Listing{" "}
-                    <span className="font-bold text-white">
+                    <span className="font-bold">
                       {quantityQuintal} Qtl of {cropName}
                     </span>{" "}
                     at{" "}
-                    <span className="font-mono font-bold text-emerald-300">
+                    <span className="font-bold tabular-nums">
                       ₹{expectedPrice}/Qtl
                     </span>{" "}
                     ({quality.replace("_", " ")})
                   </div>
 
-                  <div className="mt-2 flex items-center gap-3">
+                  <div className="mt-1 flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-semibold text-slate-300 transition-colors hover:border-slate-600 hover:text-white"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DCD6C8] bg-white px-4 py-3 text-sm font-semibold text-[#1C271E] transition-colors hover:bg-[#F5F1E8]"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       {t.modal.back}
@@ -540,7 +534,7 @@ export default function CreateListingModal({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-sm font-bold text-slate-950 shadow-[0_0_24px_rgba(16,185,129,0.4)] transition-all hover:brightness-110 disabled:opacity-60"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#4D7055] py-3 text-sm font-semibold text-white transition-all duration-500 hover:bg-[#3E5C46] active:scale-[0.97] disabled:opacity-60"
                     >
                       {submitting ? (
                         <>

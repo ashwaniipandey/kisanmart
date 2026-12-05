@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   BadgeCheck,
   Clock,
-  IndianRupee,
   Loader2,
   Package,
   PlusCircle,
@@ -16,7 +15,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
-import HorizonCanvas from "@/components/HorizonCanvas";
+import TopographicBackground from "@/components/layout/TopographicBackground";
 import Navbar from "@/components/Navbar";
 import type { SessionPayload } from "@/lib/auth";
 import type { ProcurementRateDTO } from "@/lib/procurement-data";
@@ -33,11 +32,7 @@ const COMMODITIES = [
   { name: "Pulses", hindi: "दाल" },
 ];
 
-const PAYMENT_TERMS = [
-  "Cash on spot",
-  "Same day RTGS",
-  "48h Cheque",
-];
+const PAYMENT_TERMS = ["Cash on spot", "Same day RTGS", "48h Cheque"];
 
 const VALIDITY_HOURS = [
   { hours: 12, label: "12 Hours" },
@@ -150,7 +145,9 @@ export default function DealerDashboardClient({
         toast.error("Could not update rate.");
         return;
       }
-      toast.success(`Updated ${rate.commodity.name} rate to ₹${formatINR(newPrice)}/Qtl`);
+      toast.success(
+        `Updated ${rate.commodity.name} rate to ₹${formatINR(newPrice)}/Qtl`
+      );
       await loadRates();
     } catch {
       toast.error("Network error updating rate.");
@@ -181,65 +178,62 @@ export default function DealerDashboardClient({
   );
 
   return (
-    <div className="relative min-h-screen bg-[#020617] text-slate-100">
-      <HorizonCanvas />
+    <div className="relative min-h-screen w-full bg-[#FBF9F4] text-[#1C271E]">
+      <TopographicBackground />
       <Navbar />
 
-      <main className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 pt-28 pb-20 sm:px-6 lg:px-8">
+      <main className="relative z-10 mx-auto w-full max-w-[1536px] px-6 pt-28 pb-20 lg:px-12">
         <Link
           href="/"
-          className="mb-5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-emerald-300"
+          className="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C665D] hover:text-[#4D7055]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Marketplace
         </Link>
 
-        {/* Header & Stat Cards */}
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-emerald-300">
-              <Store className="h-3.5 w-3.5" />
-              Mandi Dealer & Gola Portal
-            </span>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white">
-              {session.businessName || session.name}
-            </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              Publish daily buying rates directly to nearby farmers.
-            </p>
-          </div>
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0EBE1] px-3.5 py-1 text-xs font-semibold text-[#4A574C]">
+            <Store className="h-3.5 w-3.5 text-[#4D7055]" />
+            Mandi Dealer &amp; Gola Portal
+          </span>
+          <h1 className="font-editorial mt-3 text-3xl font-bold tracking-tight text-[#1C271E]">
+            {session.businessName || session.name}
+          </h1>
+          <p className="mt-1 text-sm text-[#5C665D]">
+            Publish daily buying rates directly to nearby farmers.
+          </p>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-5 backdrop-blur-xl">
-            <p className="text-xs font-medium text-slate-400">Active Listings</p>
-            <p className="mt-2 font-mono text-3xl font-bold text-white">
+          <div className="rounded-2xl border border-[#E8E2D5] bg-white p-5 shadow-sm">
+            <p className="text-xs font-medium text-[#5C665D]">Active Listings</p>
+            <p className="mt-2 text-3xl font-bold text-[#1C271E] tabular-nums">
               {rates.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-5 backdrop-blur-xl">
-            <p className="text-xs font-medium text-slate-400">
+          <div className="rounded-2xl border border-[#E8E2D5] bg-white p-5 shadow-sm">
+            <p className="text-xs font-medium text-[#5C665D]">
               Total Buying Volume Needed
             </p>
-            <p className="mt-2 flex items-center gap-2 font-mono text-3xl font-bold text-emerald-400">
-              <Package className="h-6 w-6 text-teal-400" />
+            <p className="mt-2 flex items-center gap-2 text-3xl font-bold text-[#2D5A3A] tabular-nums">
+              <Package className="h-6 w-6 text-[#4D7055]" />
               {totalVolumeNeeded} Qtl
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-5 backdrop-blur-xl">
-            <p className="text-xs font-medium text-slate-400">
+          <div className="rounded-2xl border border-[#E8E2D5] bg-white p-5 shadow-sm">
+            <p className="text-xs font-medium text-[#5C665D]">
               Trader Verification Status
             </p>
             <div className="mt-2.5">
               {session.verified ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF1EC] px-3 py-1 text-xs font-bold text-[#2D5A3A]">
                   <BadgeCheck className="h-4 w-4" />
                   Verified Trader
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF6EC] px-3 py-1 text-xs font-bold text-[#9A6623]">
                   <ShieldAlert className="h-4 w-4" />
                   Verification Pending
                 </span>
@@ -248,27 +242,25 @@ export default function DealerDashboardClient({
           </div>
         </div>
 
-        {/* Publish Form + Active Bids */}
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Publish Rate Card */}
-          <div className="rounded-3xl border border-emerald-500/25 bg-slate-950/85 p-6 backdrop-blur-xl lg:col-span-5">
-            <h2 className="flex items-center gap-2 text-lg font-bold text-white">
-              <PlusCircle className="h-5 w-5 text-emerald-400" />
+          <div className="rounded-3xl border border-[#E8E2D5] bg-white p-6 shadow-sm lg:col-span-5">
+            <h2 className="font-editorial flex items-center gap-2 text-lg font-bold text-[#1C271E]">
+              <PlusCircle className="h-5 w-5 text-[#4D7055]" />
               Publish Daily Buying Rate
             </h2>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[#5C665D]">
               Farmers in your district see your rate immediately.
             </p>
 
             <form onSubmit={handlePublish} className="mt-5 flex flex-col gap-4">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-[#5C665D]">
                   Commodity
                 </label>
                 <select
                   value={commodityName}
                   onChange={(e) => setCommodityName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-sm font-semibold text-white outline-none focus:border-emerald-400"
+                  className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm font-semibold text-[#1C271E] outline-none transition-all duration-500 focus:border-[#4D7055]"
                 >
                   {COMMODITIES.map((c) => (
                     <option key={c.name} value={c.name}>
@@ -280,7 +272,7 @@ export default function DealerDashboardClient({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#5C665D]">
                     Buying Price (₹/Qtl)
                   </label>
                   <input
@@ -289,11 +281,11 @@ export default function DealerDashboardClient({
                     required
                     value={buyingPrice}
                     onChange={(e) => setBuyingPrice(e.target.value)}
-                    className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 font-mono text-sm text-white outline-none focus:border-emerald-400"
+                    className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm font-semibold text-[#1C271E] tabular-nums outline-none transition-all duration-500 focus:border-[#4D7055]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#5C665D]">
                     Min Lot (Quintals)
                   </label>
                   <input
@@ -302,20 +294,20 @@ export default function DealerDashboardClient({
                     required
                     value={minQuantityQtl}
                     onChange={(e) => setMinQuantityQtl(e.target.value)}
-                    className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 font-mono text-sm text-white outline-none focus:border-emerald-400"
+                    className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3.5 py-2.5 text-sm font-semibold text-[#1C271E] tabular-nums outline-none transition-all duration-500 focus:border-[#4D7055]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#5C665D]">
                     Payment Terms
                   </label>
                   <select
                     value={paymentTerms}
                     onChange={(e) => setPaymentTerms(e.target.value)}
-                    className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-2.5 text-xs font-semibold text-white outline-none focus:border-emerald-400"
+                    className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3 py-2.5 text-xs font-semibold text-[#1C271E] outline-none"
                   >
                     {PAYMENT_TERMS.map((term) => (
                       <option key={term} value={term}>
@@ -325,13 +317,13 @@ export default function DealerDashboardClient({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#5C665D]">
                     Valid For
                   </label>
                   <select
                     value={validHours}
                     onChange={(e) => setValidHours(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-2.5 text-xs font-semibold text-white outline-none focus:border-emerald-400"
+                    className="w-full rounded-xl border border-[#E8E2D5] bg-[#FAFAF7] px-3 py-2.5 text-xs font-semibold text-[#1C271E] outline-none"
                   >
                     {VALIDITY_HOURS.map((v) => (
                       <option key={v.hours} value={v.hours}>
@@ -345,7 +337,7 @@ export default function DealerDashboardClient({
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-sm font-bold text-slate-950 shadow-[0_0_24px_rgba(16,185,129,0.4)] transition-all hover:brightness-110 disabled:opacity-60"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#4D7055] py-3 text-sm font-semibold text-white transition-all duration-500 hover:bg-[#3E5C46] active:scale-[0.97] disabled:opacity-60"
               >
                 {submitting ? (
                   <>
@@ -359,22 +351,21 @@ export default function DealerDashboardClient({
             </form>
           </div>
 
-          {/* Active Procurement Bids List */}
-          <div className="rounded-3xl border border-slate-800 bg-slate-950/85 p-6 backdrop-blur-xl lg:col-span-7">
-            <h2 className="text-lg font-bold text-white">
+          <div className="rounded-3xl border border-[#E8E2D5] bg-white p-6 shadow-sm lg:col-span-7">
+            <h2 className="font-editorial text-lg font-bold text-[#1C271E]">
               Active Procurement Bids
             </h2>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[#5C665D]">
               Update spot prices or remove fulfilled bids in one click.
             </p>
 
             {loading ? (
-              <div className="flex items-center justify-center gap-2 py-12 text-xs text-emerald-300">
+              <div className="flex items-center justify-center gap-2 py-12 text-xs text-[#4D7055]">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Loading your active bids...
               </div>
             ) : rates.length === 0 ? (
-              <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center text-xs text-slate-400">
+              <div className="mt-6 rounded-2xl border border-[#ECE7DC] bg-[#FAFAF7] p-8 text-center text-xs text-[#5C665D]">
                 No active procurement bids yet. Use the form on the left to
                 publish your first rate.
               </div>
@@ -386,21 +377,20 @@ export default function DealerDashboardClient({
                   return (
                     <div
                       key={rate.id}
-                      className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-3 rounded-2xl border border-[#ECE7DC] bg-[#FAFAF7] p-4 sm:flex-row sm:items-center"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
+                          <span className="rounded-full bg-[#EAF1EC] px-2.5 py-0.5 text-xs font-bold text-[#2D5A3A]">
                             {rate.commodity.name} ({rate.commodity.hindiName})
                           </span>
-                          <span className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-0.5 text-[11px] font-medium text-teal-300">
+                          <span className="rounded-full bg-[#F5F1E8] px-2.5 py-0.5 text-[11px] font-medium text-[#5C665D]">
                             {rate.paymentTerms}
                           </span>
                         </div>
-                        <p className="mt-2 flex items-center gap-3 text-xs text-slate-400">
-                          <span className="inline-flex items-center font-mono font-bold text-white">
-                            <IndianRupee className="h-3.5 w-3.5 text-emerald-400" />
-                            {formatINR(rate.buyingPrice)}/Qtl
+                        <p className="mt-2 flex items-center gap-3 text-xs text-[#5C665D]">
+                          <span className="font-bold text-[#1C271E] tabular-nums">
+                            ₹{formatINR(rate.buyingPrice)}/Qtl
                           </span>
                           <span>• Min {rate.minQuantityQtl} Qtl</span>
                           <span className="inline-flex items-center gap-1">
@@ -425,12 +415,12 @@ export default function DealerDashboardClient({
                               [rate.id]: e.target.value,
                             }))
                           }
-                          className="w-24 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white outline-none focus:border-emerald-400"
+                          className="w-24 rounded-xl border border-[#E8E2D5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1C271E] tabular-nums outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => handleQuickUpdate(rate)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950"
+                          className="inline-flex items-center gap-1 rounded-xl bg-[#4D7055] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#3E5C46]"
                         >
                           <Check className="h-3.5 w-3.5" />
                           Update
@@ -439,7 +429,7 @@ export default function DealerDashboardClient({
                           type="button"
                           onClick={() => handleDelete(rate.id)}
                           aria-label="Delete rate"
-                          className="inline-flex items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/15 p-2 text-rose-300 hover:bg-rose-500 hover:text-white"
+                          className="inline-flex items-center justify-center rounded-xl bg-[#B85343] p-2 text-white hover:opacity-90"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

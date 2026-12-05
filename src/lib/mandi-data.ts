@@ -284,8 +284,23 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): nu
 
 export function getDistanceKmForMandi(
   mandi: { name: string; latitude: number; longitude: number },
-  userDistrict?: string
+  userDistrict?: string,
+  userCoords?: { lat: number; lng: number } | null
 ): number {
+  if (
+    userCoords &&
+    Number.isFinite(userCoords.lat) &&
+    Number.isFinite(userCoords.lng)
+  ) {
+    const straightKm = haversineKm(
+      userCoords.lat,
+      userCoords.lng,
+      mandi.latitude,
+      mandi.longitude
+    );
+    return Math.max(2, Math.round(straightKm * 1.2));
+  }
+
   const normalizedDistrict = (userDistrict?.trim() || "varanasi").toLowerCase();
 
   const roadMap = DISTRICT_ROAD_DISTANCES[normalizedDistrict];

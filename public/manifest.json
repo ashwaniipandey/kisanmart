@@ -4,8 +4,8 @@
   "description": "Sell Smarter. Compare Mandis. Maximize Pocket Profit. Real-time mandi comparison, AI price advisory, and direct farmer-to-buyer marketplace.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#10b981",
+  "background_color": "#FBF9F4",
+  "theme_color": "#4D7055",
   "orientation": "portrait-primary",
   "icons": [
     {

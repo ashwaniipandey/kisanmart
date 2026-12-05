@@ -2,83 +2,156 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  --background: #020617;
-  --foreground: #f8fafc;
+  --background: #FBF9F4;
+  --surface-secondary: #F3EFE6;
+  --surface-card: #FFFFFF;
+  --surface-pill: #F5F1E8;
+  --border-warm: #E8E2D5;
+  --divider-warm: #ECE7DC;
+  --brand-sage: #4D7055;
+  --brand-sage-hover: #3E5C46;
+  --brand-sage-active: #334B39;
+  --accent-ochre: #C08436;
+  --text-charcoal: #1C271E;
+  --text-olive: #5C665D;
+  --text-muted: #7D887E;
+  --foreground: #1C271E;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
   --font-mono: var(--font-geist-mono);
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #020617;
-  color-scheme: dark;
+  background-color: #FBF9F4;
+  color-scheme: light;
 }
 
 body {
-  background-color: #020617;
-  color: #f8fafc;
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  background-color: #FBF9F4;
+  color: #1C271E;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
 }
 
-/* Custom subtle scrollbar */
+/* Editorial serif utility */
+.font-editorial {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+}
+
+/* Tabular numbers for currency & data figures */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Organic tactile 3D card surfaces */
+.organic-card {
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid #E8E2D5;
+  box-shadow: 0 4px 20px -2px rgba(28, 39, 30, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.organic-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 36px -8px rgba(77, 112, 85, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.tactile-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E8E2D5;
+  box-shadow: 0 4px 20px -2px rgba(28, 39, 30, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tactile-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 36px -8px rgba(77, 112, 85, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Warm subtle scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #020617;
+  background: #F3EFE6;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(16, 185, 129, 0.25);
+  background: rgba(77, 112, 85, 0.3);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(16, 185, 129, 0.45);
+  background: rgba(77, 112, 85, 0.5);
 }
 
-/* Dark Leaflet overrides for KisanMart */
+/* Light Warm Leaflet Overrides */
 .leaflet-container {
-  background: #020617;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: #F3EFE6;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
 .kisan-leaflet-popup .leaflet-popup-content-wrapper {
-  background: rgba(2, 6, 23, 0.95);
-  color: #f8fafc;
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: #FFFFFF;
+  color: #1C271E;
+  border: 1px solid #E8E2D5;
   border-radius: 16px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(16, 185, 129, 0.15);
-  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 30px -4px rgba(45, 55, 45, 0.14),
+    0 4px 12px -2px rgba(45, 55, 45, 0.06);
 }
 
 .kisan-leaflet-popup .leaflet-popup-tip {
-  background: rgba(2, 6, 23, 0.95);
-  border-right: 1px solid rgba(16, 185, 129, 0.35);
-  border-bottom: 1px solid rgba(16, 185, 129, 0.35);
+  background: #FFFFFF;
+  border-right: 1px solid #E8E2D5;
+  border-bottom: 1px solid #E8E2D5;
 }
 
 .kisan-leaflet-popup .leaflet-popup-close-button {
-  color: #94a3b8;
+  color: #7D887E;
   top: 8px;
   right: 8px;
 }
 
 .kisan-leaflet-popup .leaflet-popup-close-button:hover {
-  color: #34d399;
+  color: #4D7055;
+}
+
+/* Warm OSM map filter */
+.leaflet-tile-pane {
+  filter: sepia(0.06) saturate(0.95) contrast(0.98);
+}
+
+@keyframes kisan-marker-bounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-10px) scale(1.18);
+  }
+  70% {
+    transform: translateY(-3px) scale(1.06);
+  }
+}
+
+.kisan-marker-bounce {
+  animation: kisan-marker-bounce 0.75s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 @keyframes kisan-pulse {
   0% {
     transform: scale(0.95);
-    opacity: 0.9;
+    opacity: 0.85;
   }
   70% {
     transform: scale(2.1);
@@ -91,20 +164,20 @@ body {
 }
 
 .kisan-pin-pulse {
-  animation: kisan-pulse 2s infinite;
+  animation: kisan-pulse 2.2s infinite;
 }
 
-/* Agri-Radar Concentric Rings & Tactical Crosshair Grid */
-.agri-radar-overlay {
-  background-image:
-    radial-gradient(circle at 50% 22%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
-    radial-gradient(circle at 80% 65%, rgba(163, 230, 53, 0.06) 0%, transparent 40%),
-    linear-gradient(to right, rgba(16, 185, 129, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+@keyframes smoothLanding {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-.agri-radar-ring {
-  border: 1px solid rgba(16, 185, 129, 0.12);
-  box-shadow: 0 0 40px rgba(16, 185, 129, 0.04) inset;
+.animate-landing {
+  animation: smoothLanding 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

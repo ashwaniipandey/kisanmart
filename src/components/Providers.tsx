@@ -10,7 +10,7 @@ export default function Providers({ children }: { children: ReactNode }) {
     <LanguageProvider>
       <AuthProvider>
         {children}
-        <Toaster theme="dark" position="bottom-right" richColors />
+        <Toaster theme="light" position="bottom-right" richColors />
       </AuthProvider>
     </LanguageProvider>
   );

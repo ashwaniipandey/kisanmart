@@ -1,21 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { motion } from "framer-motion";
 import {
   MapPin,
-  Truck,
-  TrendingUp,
-  Award,
-  AlertTriangle,
-  IndianRupee,
-  Wheat,
+  Lightbulb,
   Loader2,
   SlidersHorizontal,
   Fuel,
@@ -42,12 +31,6 @@ interface MandiResult {
   transportCost: number;
   netProfit: number;
   isBest: boolean;
-  prediction?: {
-    predictedPrice: number;
-    trend: "UPWARD" | "DOWNWARD" | "STABLE";
-    confidenceScore: number;
-    advisoryText: string;
-  };
 }
 
 interface CalculateResponse {
@@ -55,12 +38,6 @@ interface CalculateResponse {
   crop: { name: string; hindiName: string };
   quantityQtl: number;
   userDistrict: string;
-  summary: {
-    bestMandiName: string | null;
-    bestNetProfit: number;
-    highestGrossMandiName: string | null;
-    netGainVsHighestGross: number;
-  };
   results: MandiResult[];
 }
 
@@ -70,24 +47,64 @@ const CROP_OPTIONS: { id: CropOption; label: string; hindi: string }[] = [
   { id: "Mustard", label: "Mustard", hindi: "सरसों" },
 ];
 
-const DISTRICT_OPTIONS = SUPPORTED_DISTRICTS;
-
 const QUICK_QUANTITIES = [20, 50, 100, 200];
 
 function formatINR(amount: number) {
   return new Intl.NumberFormat("en-IN").format(Math.round(amount));
 }
 
+function AnimatedRupeeCounter({ value }: { value: number }) {
+  const [displayValue, setDisplayValue] = useState(value);
+  const currentRef = useRef(value);
+
+  useEffect(() => {
+    const startVal = currentRef.current;
+    const targetVal = value;
+    if (Math.round(startVal) === Math.round(targetVal)) {
+      currentRef.current = targetVal;
+      setDisplayValue(targetVal);
+      return;
+    }
+
+    const duration = 380;
+    const startTime = performance.now();
+    let rafId = 0;
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const next = startVal + (targetVal - startVal) * eased;
+      currentRef.current = next;
+      setDisplayValue(next);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        currentRef.current = targetVal;
+        setDisplayValue(targetVal);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [value]);
+
+  return <>₹{formatINR(displayValue)}</>;
+}
+
 export interface MandiTiltCardProps {
   selectedDistrict?: DistrictOption;
   onDistrictChange?: (district: DistrictOption) => void;
+  userCoords?: { lat: number; lng: number } | null;
+  onSelectMandi?: (mandiName: string) => void;
 }
 
 export default function MandiTiltCard({
   selectedDistrict,
   onDistrictChange,
+  userCoords,
+  onSelectMandi,
 }: MandiTiltCardProps = {}) {
-  const cardRef = useRef<HTMLDivElement | null>(null);
   const { lang, t } = useLanguage();
 
   const [selectedCrop, setSelectedCrop] = useState<CropOption>("Wheat");
@@ -103,20 +120,6 @@ export default function MandiTiltCard({
   const [data, setData] = useState<CalculateResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
-  const mouseX = useMotionValue(0.5);
-  const mouseY = useMotionValue(0.5);
-
-  const springConfig = { stiffness: 220, damping: 24, mass: 0.6 };
-  const smoothX = useSpring(mouseX, springConfig);
-  const smoothY = useSpring(mouseY, springConfig);
-
-  const rotateX = useTransform(smoothY, [0, 1], [6, -6]);
-  const rotateY = useTransform(smoothX, [0, 1], [-6, 6]);
-
-  const spotlightX = useTransform(smoothX, [0, 1], ["0%", "100%"]);
-  const spotlightY = useTransform(smoothY, [0, 1], ["0%", "100%"]);
-  const spotlightBackground = useMotionTemplate`radial-gradient(480px circle at ${spotlightX} ${spotlightY}, rgba(16, 185, 129, 0.16), transparent 70%)`;
 
   useEffect(() => {
     const parsedQty = Number(quantityInput);
@@ -137,6 +140,7 @@ export default function MandiTiltCard({
             cropName: selectedCrop,
             quantityQtl: parsedQty,
             userDistrict,
+            userCoords: userCoords ?? undefined,
             dieselMultiplier: dieselPeak ? 1.2 : 1.0,
           }),
           signal: controller.signal,
@@ -161,321 +165,367 @@ export default function MandiTiltCard({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [selectedCrop, quantityInput, userDistrict, dieselPeak]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = cardRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    mouseX.set((e.clientX - rect.left) / rect.width);
-    mouseY.set((e.clientY - rect.top) / rect.height);
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0.5);
-    mouseY.set(0.5);
-  };
+  }, [selectedCrop, quantityInput, userDistrict, userCoords, dieselPeak]);
 
   const results = data?.results ?? [];
-  const bestMandi = results[0];
+  const topMandis = results.slice(0, 3);
+  const bestMandi = topMandis[0];
   const highestGrossMandi =
     results.length > 0
       ? [...results].sort((a, b) => b.grossRevenue - a.grossRevenue)[0]
       : null;
 
   return (
-    <div id="live-mandis" className="relative w-full [perspective:1200px]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-br from-emerald-500/20 via-teal-500/10 to-cyan-500/10 blur-2xl"
-      />
+    <motion.div
+      id="live-mandis"
+      initial={{ opacity: 0, y: 24, scale: 0.99 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+      className="animate-landing flex w-full flex-col gap-5 rounded-3xl border border-[#E8E2D5] bg-white p-6 shadow-[0_4px_20px_-2px_rgba(45,55,45,0.04),0_2px_6px_-1px_rgba(45,55,45,0.02)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-[0_12px_30px_-4px_rgba(45,55,45,0.08),0_4px_12px_-2px_rgba(45,55,45,0.04)] sm:p-8"
+    >
+      {/* Card Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#ECE7DC] pb-4">
+        <div>
+          <h2 className="font-editorial text-lg font-bold text-[#1C271E]">
+            {t.calc.title}
+          </h2>
+          <p className="mt-0.5 text-xs text-[#5C665D]">{t.calc.subtitle}</p>
+        </div>
 
-      <motion.div
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          rotateX,
-          rotateY,
-          transformStyle: "preserve-3d",
-        }}
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className="relative overflow-hidden rounded-3xl border border-emerald-500/25 bg-slate-950/85 p-5 backdrop-blur-2xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_40px_rgba(16,185,129,0.12)] sm:p-6"
-      >
-        <motion.div
-          aria-hidden="true"
-          style={{ background: spotlightBackground }}
-          className="pointer-events-none absolute inset-0 z-0"
-        />
-
-        <div className="relative z-10 flex flex-col gap-4 [transform:translateZ(20px)]">
-          {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3.5">
-            <div className="flex items-center gap-2.5">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                  {t.calc.title}
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  {t.calc.subtitle}
-                </p>
-              </div>
-            </div>
-
-            {loading ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
-                <Loader2 className="h-3 w-3 animate-spin" />
-                {t.calc.calculating}
-              </span>
-            ) : (
-              <span className="rounded-full border border-slate-700/80 bg-slate-900/80 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-teal-300">
-                {data?.source === "database" ? t.calc.dbLive : t.calc.seedEngine}
-              </span>
-            )}
-          </div>
-
-          {/* Interactive Controls: Crop, Quantity & District */}
-          <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/60 p-3 sm:grid-cols-12">
-            {/* Crop Pills + Diesel Multiplier Toggle */}
-            <div className="sm:col-span-12 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {CROP_OPTIONS.map((crop) => {
-                  const active = selectedCrop === crop.id;
-                  return (
-                    <button
-                      key={crop.id}
-                      type="button"
-                      onClick={() => setSelectedCrop(crop.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
-                        active
-                          ? "border border-emerald-400/50 bg-emerald-500/20 text-emerald-300 shadow-[0_0_14px_rgba(16,185,129,0.25)]"
-                          : "border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200"
-                      }`}
-                    >
-                      <Wheat className="h-3.5 w-3.5" />
-                      {lang === "hi" ? crop.hindi : crop.label}
-                      <span className="text-[10px] opacity-75">
-                        ({lang === "hi" ? crop.label : crop.hindi})
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setDieselPeak((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-all ${
-                  dieselPeak
-                    ? "border-amber-400/50 bg-amber-500/20 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.2)]"
-                    : "border-slate-800 bg-slate-950/70 text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                <Fuel className="h-3.5 w-3.5" />
-                {dieselPeak
-                  ? lang === "hi"
-                    ? "डीजल: 1.2x (तेज़ी)"
-                    : "Diesel: 1.2x Peak"
-                  : lang === "hi"
-                    ? "डीजल: 1.0x (सामान्य)"
-                    : "Diesel: 1.0x Std"}
-              </button>
-            </div>
-
-            {/* Quantity Input */}
-            <div className="sm:col-span-7 flex flex-col gap-1.5">
-              <label
-                htmlFor="quantity-qtl"
-                className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400"
-              >
-                <SlidersHorizontal className="h-3 w-3 text-emerald-400" />
-                {t.calc.qtyLabel}
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  id="quantity-qtl"
-                  type="number"
-                  min={1}
-                  max={10000}
-                  value={quantityInput}
-                  onChange={(e) => setQuantityInput(e.target.value)}
-                  className="w-24 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-sm font-semibold text-white outline-none transition-colors focus:border-emerald-400"
-                />
-                <div className="flex flex-wrap gap-1">
-                  {QUICK_QUANTITIES.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => setQuantityInput(String(q))}
-                      className={`rounded-lg px-2 py-1 font-mono text-[11px] transition-colors ${
-                        Number(quantityInput) === q
-                          ? "bg-teal-500/25 text-teal-300 border border-teal-500/40"
-                          : "bg-slate-950/80 text-slate-400 border border-slate-800 hover:text-slate-200"
-                      }`}
-                    >
-                      {q}Q
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Origin District */}
-            <div className="sm:col-span-5 flex flex-col gap-1.5">
-              <label
-                htmlFor="origin-district"
-                className="text-[11px] font-medium text-slate-400"
-              >
-                {t.calc.districtLabel}
-              </label>
-              <select
-                id="origin-district"
-                value={userDistrict}
-                onChange={(e) => setUserDistrict(e.target.value as DistrictOption)}
-                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-white outline-none transition-colors focus:border-emerald-400"
-              >
-                {DISTRICT_OPTIONS.map((dist) => (
-                  <option key={dist} value={dist}>
-                    {dist}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-3.5 py-2 text-xs text-rose-200">
-              {error}
-            </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF1EC] px-3 py-1 text-xs font-semibold text-[#2D5A3A]">
+          {loading ? (
+            <>
+              <Loader2 className="h-3 w-3 animate-spin" />
+              {t.calc.calculating}
+            </>
+          ) : (
+            <>
+              <span className="h-2 w-2 rounded-full bg-[#4D7055]" />
+              {lang === "hi" ? "रियल-टाइम लाइव" : "Real-Time Live"}
+            </>
           )}
+        </span>
+      </div>
 
-          {/* Mandi Results List */}
-          <div className="flex max-h-[340px] flex-col gap-2.5 overflow-y-auto pr-1">
-            {results.map((mandi, index) => (
-              <div
-                key={mandi.mandiId}
-                className={`relative rounded-2xl border p-3.5 transition-all duration-300 ${
-                  mandi.isBest
-                    ? "border-emerald-400/50 bg-gradient-to-r from-emerald-950/75 via-slate-900/90 to-teal-950/50 shadow-[0_0_24px_rgba(16,185,129,0.16)]"
-                    : "border-slate-800/90 bg-slate-900/55 hover:border-slate-700"
+      {/* Commodity Pills + Diesel Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {CROP_OPTIONS.map((crop) => {
+            const active = selectedCrop === crop.id;
+            return (
+              <button
+                key={crop.id}
+                type="button"
+                onClick={() => setSelectedCrop(crop.id)}
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-500 active:scale-[0.97] ${
+                  active
+                    ? "bg-[#4D7055] text-white shadow-sm"
+                    : "border border-[#E8E2D5] bg-[#F5F1E8] text-[#5C665D] hover:text-[#1C271E]"
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`flex h-8 w-8 items-center justify-center rounded-xl border ${
-                        mandi.isBest
-                          ? "border-emerald-400/40 bg-emerald-500/20 text-emerald-300"
-                          : "border-slate-800 bg-slate-950/80 text-slate-400"
-                      }`}
-                    >
-                      <MapPin className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="text-sm font-semibold text-white">
-                          {mandi.mandiName}
-                        </h3>
-                        {mandi.isBest ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
-                            <Award className="h-3 w-3" />
-                            {t.calc.bestNetBadge}
-                          </span>
-                        ) : (
-                          <span className="rounded-full border border-slate-700/80 bg-slate-800/70 px-2 py-0.5 text-[10px] font-medium text-slate-400">
-                            {t.calc.rankPrefix}{index + 1}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-slate-400">
-                        {mandi.distanceKm} {t.calc.kmAway} • {t.calc.modalLabel} ₹{formatINR(mandi.modalPrice)}/Qtl
-                      </p>
-                    </div>
-                  </div>
+                {lang === "hi" ? crop.hindi : crop.label}
+              </button>
+            );
+          })}
+        </div>
 
-                  {/* Net In-Hand Profit */}
-                  <div className="text-right">
-                    <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                      {t.calc.netInHand}
-                    </p>
-                    <p
-                      className={`flex items-center justify-end font-mono text-base font-bold sm:text-lg ${
-                        mandi.isBest ? "text-emerald-400" : "text-slate-200"
-                      }`}
-                    >
-                      <IndianRupee className="h-4 w-4" />
-                      {formatINR(mandi.netProfit)}
+        <button
+          type="button"
+          onClick={() => setDieselPeak((prev) => !prev)}
+          className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-all duration-500 ${
+            dieselPeak
+              ? "border-[#C08436] bg-[#FDF6EC] text-[#9A6623]"
+              : "border-[#E8E2D5] bg-[#F5F1E8] text-[#5C665D] hover:text-[#1C271E]"
+          }`}
+        >
+          <Fuel className="h-3.5 w-3.5" />
+          {dieselPeak
+            ? lang === "hi"
+              ? "1.2x डीज़ल"
+              : "1.2x Diesel"
+            : lang === "hi"
+              ? "1.0x मानक"
+              : "1.0x Std"}
+        </button>
+      </div>
+
+      {/* Quantity Stepper Chips & District */}
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#ECE7DC] bg-[#FAFAF7] p-3.5 sm:grid-cols-12">
+        <div className="flex flex-col gap-1.5 sm:col-span-7">
+          <label
+            htmlFor="quantity-qtl"
+            className="flex items-center gap-1.5 text-[11px] font-medium text-[#5C665D]"
+          >
+            <SlidersHorizontal className="h-3 w-3 text-[#4D7055]" />
+            {t.calc.qtyLabel}
+          </label>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <input
+              id="quantity-qtl"
+              type="number"
+              min={1}
+              max={10000}
+              value={quantityInput}
+              onChange={(e) => setQuantityInput(e.target.value)}
+              className="w-20 rounded-xl border border-[#E8E2D5] bg-white px-2.5 py-1.5 text-sm font-semibold text-[#1C271E] tabular-nums outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
+            />
+            {QUICK_QUANTITIES.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => setQuantityInput(String(q))}
+                className={`rounded-xl px-2.5 py-1.5 text-[11px] font-semibold tabular-nums transition-all duration-500 ${
+                  Number(quantityInput) === q
+                    ? "bg-[#4D7055] text-white"
+                    : "border border-[#E8E2D5] bg-[#F5F1E8] text-[#5C665D] hover:text-[#1C271E]"
+                }`}
+              >
+                {q} {lang === "hi" ? "क्विंटल" : "Qtl"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5 sm:col-span-5">
+          <label
+            htmlFor="origin-district"
+            className="text-[11px] font-medium text-[#5C665D]"
+          >
+            {t.calc.districtLabel}
+          </label>
+          <select
+            id="origin-district"
+            value={userDistrict}
+            onChange={(e) =>
+              setUserDistrict(e.target.value as DistrictOption)
+            }
+            className="rounded-xl border border-[#E8E2D5] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C271E] outline-none transition-all duration-500 focus:border-[#4D7055] focus:ring-2 focus:ring-[#4D7055]/30"
+          >
+            {SUPPORTED_DISTRICTS.map((dist) => (
+              <option key={dist} value={dist}>
+                {dist}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-[#B85343]/30 bg-[#FDF3F1] px-3.5 py-2 text-xs font-medium text-[#B85343]">
+          {error}
+        </div>
+      )}
+
+      {/* 3 Nested Mandi Result Cards */}
+      <div className="flex flex-col gap-2.5">
+        {topMandis.map((mandi, index) => {
+          const gross = Math.max(mandi.grossRevenue, 1);
+          const netPct = Math.max(0, Math.min(100, (mandi.netProfit / gross) * 100));
+          const freightPct = Math.max(
+            0,
+            Math.min(100 - netPct, (mandi.variableTransportCost / gross) * 100)
+          );
+          const loadingPct = Math.max(0, 100 - netPct - freightPct);
+          const isRankOne = index === 0 || mandi.isBest;
+
+          return (
+            <div
+              key={mandi.mandiId}
+              role="button"
+              tabIndex={0}
+              onClick={() => onSelectMandi?.(mandi.mandiName)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectMandi?.(mandi.mandiName);
+                }
+              }}
+              className={`group animate-landing cursor-pointer rounded-2xl border p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#4D7055] hover:shadow-md active:scale-[0.98] ${
+                mandi.isBest
+                  ? "border-[#4D7055]/45 bg-[#F7FAF7]"
+                  : "border-[#ECE7DC] bg-[#FAFAF7]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className={`flex h-8 w-8 items-center justify-center rounded-xl transition-colors ${
+                      mandi.isBest
+                        ? "bg-[#EAF1EC] text-[#2D5A3A]"
+                        : "bg-[#F3EFE6] text-[#5C665D] group-hover:bg-[#EAF1EC] group-hover:text-[#4D7055]"
+                    }`}
+                  >
+                    <MapPin className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-bold text-[#1C271E]">
+                        {mandi.mandiName}
+                      </h3>
+                      {mandi.isBest ? (
+                        <span className="rounded-full bg-[#EAF1EC] px-2.5 py-0.5 text-[10px] font-bold text-[#2D5A3A]">
+                          #1 {lang === "hi" ? "सर्वोत्तम भाव" : "Best Net"}
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-[#F3EFE6] px-2 py-0.5 text-[10px] font-medium text-[#7D887E]">
+                          #{index + 1}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-[#7D887E]">
+                      {mandi.distanceKm} {lang === "hi" ? "किमी" : "km"} • ₹
+                      {formatINR(mandi.modalPrice)}/
+                      {lang === "hi" ? "क्विंटल" : "Qtl"}
                     </p>
                   </div>
                 </div>
 
-                {/* Breakdown Bar */}
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-2 text-[11px]">
-                  <div className="flex items-center gap-1.5 text-slate-400">
-                    <TrendingUp className="h-3.5 w-3.5 text-teal-400" />
-                    <span>{t.calc.grossLabel}: ₹{formatINR(mandi.grossRevenue)}</span>
+                <div className="text-right">
+                  <p className="text-[10px] font-medium tracking-wider text-[#7D887E] uppercase">
+                    {t.calc.netInHand}
+                  </p>
+                  <p
+                    className={`text-lg font-bold tabular-nums ${
+                      mandi.isBest ? "text-[#2D5A3A]" : "text-[#1C271E]"
+                    }`}
+                  >
+                    <AnimatedRupeeCounter value={mandi.netProfit} />
+                  </p>
+                </div>
+              </div>
+
+              {/* 3-Segment Cost-Split Visual Bar on Rank #1 */}
+              {isRankOne && (
+                <div className="mt-3 space-y-1.5">
+                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#ECE7DC]">
+                    <div
+                      style={{ width: `${netPct}%` }}
+                      className="h-full bg-[#4D7055] transition-all duration-500"
+                      title={
+                        lang === "hi"
+                          ? `शुद्ध भुगतान (${netPct.toFixed(1)}%)`
+                          : `Net Payout (${netPct.toFixed(1)}%)`
+                      }
+                    />
+                    <div
+                      style={{ width: `${freightPct}%` }}
+                      className="h-full bg-[#C08436] transition-all duration-500"
+                      title={
+                        lang === "hi"
+                          ? `भाड़ा व डीजल (${freightPct.toFixed(1)}%)`
+                          : `Freight & Fuel (${freightPct.toFixed(1)}%)`
+                      }
+                    />
+                    <div
+                      style={{ width: `${loadingPct}%` }}
+                      className="h-full bg-[#8A968D] transition-all duration-500"
+                      title={
+                        lang === "hi"
+                          ? `मंडी व लदाई शुल्क (${loadingPct.toFixed(1)}%)`
+                          : `Mandi Fees & Loading (${loadingPct.toFixed(1)}%)`
+                      }
+                    />
                   </div>
-                  <div className="flex items-center gap-1.5 font-medium text-rose-400/90">
-                    <Truck className="h-3.5 w-3.5" />
-                    <span>
-                      {t.calc.freightLabel}: -₹{formatINR(mandi.transportCost)} (₹
-                      {mandi.baseLoadingCharge} + ₹{formatINR(mandi.variableTransportCost)})
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#5C665D]">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-2 w-2 rounded-full bg-[#4D7055]" />
+                      {lang === "hi" ? "शुद्ध लाभ" : "Net Payout"}{" "}
+                      <strong className="text-[#1C271E] tabular-nums">
+                        {netPct.toFixed(1)}%
+                      </strong>
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-2 w-2 rounded-full bg-[#C08436]" />
+                      {lang === "hi" ? "भाड़ा व ईंधन" : "Freight & Fuel"}{" "}
+                      <strong className="text-[#1C271E] tabular-nums">
+                        {freightPct.toFixed(1)}%
+                      </strong>
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-2 w-2 rounded-full bg-[#8A968D]" />
+                      {lang === "hi" ? "लदाई शुल्क" : "Mandi Fees & Loading"}{" "}
+                      <strong className="text-[#1C271E] tabular-nums">
+                        {loadingPct.toFixed(1)}%
+                      </strong>
                     </span>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              )}
 
-          {/* Dynamic Pocket Profit Reveal Footer */}
-          {bestMandi && highestGrossMandi && (
-            <div
-              id="profit-engine"
-              className="flex items-start gap-2.5 rounded-2xl border border-teal-500/25 bg-teal-950/30 p-3 text-xs text-teal-100/90"
-            >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-              <p className="leading-relaxed">
-                <span className="font-semibold text-emerald-300">
-                  {t.calc.insightTitle}{" "}
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECE7DC] pt-2 text-[11px]">
+                <span className="text-[#5C665D] tabular-nums">
+                  {t.calc.grossLabel}: ₹{formatINR(mandi.grossRevenue)}
                 </span>
-                {bestMandi.mandiName !== highestGrossMandi.mandiName ? (
-                  <>
-                    {highestGrossMandi.mandiName} shows the highest gross revenue (₹
-                    {formatINR(highestGrossMandi.grossRevenue)}), but{" "}
-                    {highestGrossMandi.distanceKm} km freight deducts ₹
-                    {formatINR(highestGrossMandi.transportCost)}.{" "}
-                    <span className="font-semibold text-white">
-                      {bestMandi.mandiName}
-                    </span>{" "}
-                    nets{" "}
-                    <span className="font-semibold text-emerald-300">
-                      ₹{formatINR(bestMandi.netProfit - highestGrossMandi.netProfit)}{" "}
-                      more
-                    </span>{" "}
-                    in your pocket!
-                  </>
-                ) : (
-                  <>
-                    <span className="font-semibold text-white">
-                      {bestMandi.mandiName}
-                    </span>{" "}
-                    leads both gross & net realization at{" "}
-                    <span className="font-semibold text-emerald-300">
-                      ₹{formatINR(bestMandi.netProfit)}
-                    </span>{" "}
-                    after deducting ₹{formatINR(bestMandi.transportCost)} transport.
-                  </>
-                )}
-              </p>
+                <div className="flex items-center gap-3">
+                  <span className="font-medium text-[#B85343] tabular-nums">
+                    {t.calc.freightLabel}: -₹{formatINR(mandi.transportCost)}
+                  </span>
+                  <span className="font-semibold text-[#4D7055] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    {lang === "hi"
+                      ? "नक्शे पर मार्ग देखें →"
+                      : "View Route on Map →"}
+                  </span>
+                </div>
+              </div>
             </div>
-          )}
+          );
+        })}
+      </div>
+
+      {/* Bottom Insight Callout */}
+      {bestMandi && highestGrossMandi && (
+        <div className="flex items-start gap-3 rounded-2xl bg-[#F4EFE6] p-4 text-xs text-[#4D584D] sm:text-sm">
+          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#C08436]" />
+          <p className="leading-relaxed">
+            <span className="font-semibold text-[#1C271E]">
+              {t.calc.insightTitle}{" "}
+            </span>
+            {bestMandi.mandiName !== highestGrossMandi.mandiName ? (
+              lang === "hi" ? (
+                <>
+                  {highestGrossMandi.mandiName} में कुल भाव (₹
+                  {formatINR(highestGrossMandi.grossRevenue)}) अधिक है, लेकिन भाड़ा ₹
+                  {formatINR(highestGrossMandi.transportCost)} कट जाता है।{" "}
+                  <span className="font-semibold text-[#2D5A3A]">
+                    {bestMandi.mandiName}
+                  </span>{" "}
+                  में आपको ₹
+                  {formatINR(bestMandi.netProfit - highestGrossMandi.netProfit)}{" "}
+                  अधिक शुद्ध बचत मिलती है।
+                </>
+              ) : (
+                <>
+                  {highestGrossMandi.mandiName} shows higher gross (₹
+                  {formatINR(highestGrossMandi.grossRevenue)}), but freight cuts ₹
+                  {formatINR(highestGrossMandi.transportCost)}.{" "}
+                  <span className="font-semibold text-[#2D5A3A]">
+                    {bestMandi.mandiName}
+                  </span>{" "}
+                  nets ₹
+                  {formatINR(bestMandi.netProfit - highestGrossMandi.netProfit)}{" "}
+                  more in-hand.
+                </>
+              )
+            ) : lang === "hi" ? (
+              <>
+                <span className="font-semibold text-[#2D5A3A]">
+                  {bestMandi.mandiName}
+                </span>{" "}
+                ₹{formatINR(bestMandi.transportCost)} भाड़ा काटने के बाद ₹
+                {formatINR(bestMandi.netProfit)} शुद्ध भुगतान के साथ सबसे आगे है।
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-[#2D5A3A]">
+                  {bestMandi.mandiName}
+                </span>{" "}
+                leads with ₹{formatINR(bestMandi.netProfit)} net payout after
+                deducting ₹{formatINR(bestMandi.transportCost)} freight.
+              </>
+            )}
+          </p>
         </div>
-      </motion.div>
-    </div>
+      )}
+    </motion.div>
   );
 }
