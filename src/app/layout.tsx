@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Providers from "@/components/Providers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -38,7 +39,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-[#020617] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200`}
       >
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

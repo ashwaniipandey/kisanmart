@@ -21,10 +21,24 @@ const VALID_STATUSES: ListingStatusType[] = [
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const crop = searchParams.get("crop")?.trim() || "";
+  const cropsParam = searchParams.get("crops")?.trim() || "";
   const district = searchParams.get("district")?.trim() || "";
+  const stateParam = searchParams.get("state")?.trim() || "";
   const search = searchParams.get("search")?.trim().toLowerCase() || "";
   const sort = searchParams.get("sort")?.trim() || "newest";
   const statusFilter = searchParams.get("status")?.trim().toUpperCase() || "";
+  const minQty = Number(searchParams.get("minQty"));
+  const maxQty = Number(searchParams.get("maxQty"));
+  const hasPhotos = searchParams.get("hasPhotos") === "true";
+
+  const selectedCrops = cropsParam
+    ? cropsParam
+        .split(",")
+        .map((c) => c.trim().toLowerCase())
+        .filter((c) => c && c !== "all")
+    : crop && crop.toLowerCase() !== "all"
+      ? [crop.toLowerCase()]
+      : [];
 
   let source: "database" | "fallback" = "database";
   let items: CropListingDTO[] = [];
@@ -35,11 +49,11 @@ export async function GET(request: Request) {
         status: VALID_STATUSES.includes(statusFilter as ListingStatusType)
           ? (statusFilter as ListingStatusType)
           : { not: "EXPIRED" },
-        ...(crop && crop.toLowerCase() !== "all"
-          ? { cropName: { equals: crop, mode: "insensitive" } }
-          : {}),
         ...(district && district.toLowerCase() !== "all"
           ? { district: { equals: district, mode: "insensitive" } }
+          : {}),
+        ...(stateParam && stateParam.toLowerCase() !== "all"
+          ? { state: { equals: stateParam, mode: "insensitive" } }
           : {}),
       },
       orderBy: { createdAt: "desc" },
@@ -54,6 +68,7 @@ export async function GET(request: Request) {
       quantityQuintal: item.quantityQuintal,
       expectedPrice: item.expectedPrice,
       quality: item.quality,
+      imageUrl: item.imageUrl ?? null,
       harvestDate: item.harvestDate ? item.harvestDate.toISOString() : null,
       village: item.village,
       district: item.district,
@@ -70,16 +85,34 @@ export async function GET(request: Request) {
         : item.status !== "EXPIRED"
     );
 
-    if (crop && crop.toLowerCase() !== "all") {
-      items = items.filter(
-        (item) => item.cropName.toLowerCase() === crop.toLowerCase()
-      );
-    }
     if (district && district.toLowerCase() !== "all") {
       items = items.filter(
         (item) => item.district.toLowerCase() === district.toLowerCase()
       );
     }
+    if (stateParam && stateParam.toLowerCase() !== "all") {
+      items = items.filter(
+        (item) => item.state.toLowerCase() === stateParam.toLowerCase()
+      );
+    }
+  }
+
+  if (selectedCrops.length > 0) {
+    items = items.filter((item) =>
+      selectedCrops.includes(item.cropName.toLowerCase())
+    );
+  }
+
+  if (Number.isFinite(minQty) && minQty > 0) {
+    items = items.filter((item) => item.quantityQuintal >= minQty);
+  }
+
+  if (Number.isFinite(maxQty) && maxQty > 0) {
+    items = items.filter((item) => item.quantityQuintal <= maxQty);
+  }
+
+  if (hasPhotos) {
+    items = items.filter((item) => Boolean(item.imageUrl));
   }
 
   if (search) {
@@ -125,6 +158,10 @@ export async function POST(request: Request) {
     const quality: QualityGradeType = VALID_GRADES.includes(body.quality)
       ? body.quality
       : "GRADE_A";
+    const imageUrl =
+      typeof body.imageUrl === "string" && body.imageUrl.trim().length > 0
+        ? body.imageUrl.trim()
+        : null;
     const village =
       typeof body.village === "string" ? body.village.trim() : "";
     const district =
@@ -189,6 +226,7 @@ export async function POST(request: Request) {
           quantityQuintal,
           expectedPrice,
           quality,
+          imageUrl,
           harvestDate,
           village,
           district,
@@ -207,6 +245,7 @@ export async function POST(request: Request) {
         quantityQuintal: created.quantityQuintal,
         expectedPrice: created.expectedPrice,
         quality: created.quality,
+        imageUrl: created.imageUrl ?? null,
         harvestDate: created.harvestDate ? created.harvestDate.toISOString() : null,
         village: created.village,
         district: created.district,
@@ -230,6 +269,7 @@ export async function POST(request: Request) {
         quantityQuintal,
         expectedPrice,
         quality,
+        imageUrl,
         harvestDate: harvestDate ? harvestDate.toISOString() : null,
         village,
         district,
@@ -324,6 +364,7 @@ export async function PATCH(request: Request) {
         quantityQuintal: updated.quantityQuintal,
         expectedPrice: updated.expectedPrice,
         quality: updated.quality,
+        imageUrl: updated.imageUrl ?? null,
         harvestDate: updated.harvestDate ? updated.harvestDate.toISOString() : null,
         village: updated.village,
         district: updated.district,

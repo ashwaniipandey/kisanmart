@@ -1,19 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Toaster, toast } from "sonner";
-import { LanguageProvider } from "@/context/LanguageContext";
+import { toast } from "sonner";
 import HorizonCanvas from "@/components/HorizonCanvas";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
+import MandiLocatorSection from "@/components/map/MandiLocatorSection";
 import AIForecastCard from "@/components/dashboard/AIForecastCard";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import CropListingFeed, {
   type SortOption,
 } from "@/components/marketplace/CropListingFeed";
+import ProcurementRatesFeed from "@/components/marketplace/ProcurementRatesFeed";
 import VerifiedBuyersSection from "@/components/marketplace/VerifiedBuyersSection";
 import CreateListingModal from "@/components/marketplace/CreateListingModal";
 import Footer from "@/components/Footer";
+import type { SupportedDistrict } from "@/lib/mandi-data";
 import type {
   BuyerDirectoryDTO,
   CropListingDTO,
@@ -22,11 +24,20 @@ import type {
 
 export default function MarketplaceShell() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [activeMarketTab, setActiveMarketTab] = useState<
+    "farmer_listings" | "dealer_rates"
+  >("farmer_listings");
+  const [calculatorDistrict, setCalculatorDistrict] =
+    useState<SupportedDistrict>("Varanasi");
 
   const [listings, setListings] = useState<CropListingDTO[]>([]);
   const [listingsLoading, setListingsLoading] = useState(true);
-  const [cropFilter, setCropFilter] = useState("All");
+  const [selectedCrops, setSelectedCrops] = useState<string[]>([]);
   const [districtFilter, setDistrictFilter] = useState("All");
+  const [stateFilter, setStateFilter] = useState("All");
+  const [minQty, setMinQty] = useState("");
+  const [maxQty, setMaxQty] = useState("");
+  const [hasPhotosOnly, setHasPhotosOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [manageMode, setManageMode] = useState(false);
@@ -34,20 +45,38 @@ export default function MarketplaceShell() {
   const [buyers, setBuyers] = useState<BuyerDirectoryDTO[]>([]);
   const [buyersLoading, setBuyersLoading] = useState(true);
 
+  const handleToggleCrop = (crop: string) => {
+    if (crop === "All") {
+      setSelectedCrops([]);
+      return;
+    }
+    setSelectedCrops((prev) =>
+      prev.includes(crop) ? prev.filter((c) => c !== crop) : [...prev, crop]
+    );
+  };
+
   const fetchListings = useCallback(
-    async (
-      crop: string,
-      district: string,
-      search: string,
-      sort: SortOption
-    ) => {
+    async (opts: {
+      crops: string[];
+      district: string;
+      state: string;
+      minQ: string;
+      maxQ: string;
+      photosOnly: boolean;
+      search: string;
+      sort: SortOption;
+    }) => {
       setListingsLoading(true);
       try {
         const params = new URLSearchParams();
-        if (crop !== "All") params.set("crop", crop);
-        if (district !== "All") params.set("district", district);
-        if (search.trim()) params.set("search", search.trim());
-        params.set("sort", sort);
+        if (opts.crops.length > 0) params.set("crops", opts.crops.join(","));
+        if (opts.district !== "All") params.set("district", opts.district);
+        if (opts.state !== "All") params.set("state", opts.state);
+        if (opts.minQ.trim()) params.set("minQty", opts.minQ.trim());
+        if (opts.maxQ.trim()) params.set("maxQty", opts.maxQ.trim());
+        if (opts.photosOnly) params.set("hasPhotos", "true");
+        if (opts.search.trim()) params.set("search", opts.search.trim());
+        params.set("sort", opts.sort);
 
         const res = await fetch(`/api/listings?${params.toString()}`);
         if (res.ok) {
@@ -63,10 +92,29 @@ export default function MarketplaceShell() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchListings(cropFilter, districtFilter, searchQuery, sortBy);
+      fetchListings({
+        crops: selectedCrops,
+        district: districtFilter,
+        state: stateFilter,
+        minQ: minQty,
+        maxQ: maxQty,
+        photosOnly: hasPhotosOnly,
+        search: searchQuery,
+        sort: sortBy,
+      });
     }, 180);
     return () => clearTimeout(timer);
-  }, [cropFilter, districtFilter, searchQuery, sortBy, fetchListings]);
+  }, [
+    selectedCrops,
+    districtFilter,
+    stateFilter,
+    minQty,
+    maxQty,
+    hasPhotosOnly,
+    searchQuery,
+    sortBy,
+    fetchListings,
+  ]);
 
   useEffect(() => {
     const loadBuyers = async () => {
@@ -140,24 +188,66 @@ export default function MarketplaceShell() {
   };
 
   return (
-    <LanguageProvider>
-      <div className="relative min-h-screen bg-[#020617] text-slate-100">
-        <HorizonCanvas />
-        <Navbar onSellCropClick={() => setIsModalOpen(true)} />
-        <main>
-          <HeroSection onSellCropClick={() => setIsModalOpen(true)} />
-          <AIForecastCard />
-          <HowItWorksSection />
+    <div className="relative min-h-screen bg-[#020617] text-slate-100">
+      <HorizonCanvas />
+      <Navbar onSellCropClick={() => setIsModalOpen(true)} />
+      <main>
+        <HeroSection
+          onSellCropClick={() => setIsModalOpen(true)}
+          selectedDistrict={calculatorDistrict}
+          onDistrictChange={setCalculatorDistrict}
+        />
+        <MandiLocatorSection onDistrictDetected={setCalculatorDistrict} />
+        <AIForecastCard />
+        <HowItWorksSection />
+
+        {/* Marketplace View Switcher: Farmer Listings vs Dealer Procurement Rates */}
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 sm:px-6">
+          <div className="inline-flex w-full flex-wrap items-center justify-center gap-2 rounded-2xl border border-emerald-500/25 bg-slate-950/85 p-2 backdrop-blur-xl sm:w-auto">
+            <button
+              type="button"
+              onClick={() => setActiveMarketTab("farmer_listings")}
+              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+                activeMarketTab === "farmer_listings"
+                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.35)]"
+                  : "text-slate-300 hover:bg-slate-900 hover:text-white"
+              }`}
+            >
+              🌾 किसान फसलें (Farmer Listings)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveMarketTab("dealer_rates")}
+              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+                activeMarketTab === "dealer_rates"
+                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.35)]"
+                  : "text-slate-300 hover:bg-slate-900 hover:text-white"
+              }`}
+            >
+              🏬 व्यापारी खरीद भाव (Dealer Procurement Rates)
+            </button>
+          </div>
+        </div>
+
+        {activeMarketTab === "farmer_listings" ? (
           <CropListingFeed
             listings={listings}
             loading={listingsLoading}
-            selectedCrop={cropFilter}
+            selectedCrops={selectedCrops}
             selectedDistrict={districtFilter}
+            selectedState={stateFilter}
+            minQty={minQty}
+            maxQty={maxQty}
+            hasPhotosOnly={hasPhotosOnly}
             searchQuery={searchQuery}
             sortBy={sortBy}
             manageMode={manageMode}
-            onCropFilterChange={setCropFilter}
+            onToggleCrop={handleToggleCrop}
             onDistrictFilterChange={setDistrictFilter}
+            onStateFilterChange={setStateFilter}
+            onMinQtyChange={setMinQty}
+            onMaxQtyChange={setMaxQty}
+            onHasPhotosChange={setHasPhotosOnly}
             onSearchChange={setSearchQuery}
             onSortChange={setSortBy}
             onToggleManageMode={() => setManageMode((prev) => !prev)}
@@ -165,17 +255,20 @@ export default function MarketplaceShell() {
             onDeleteListing={handleDeleteListing}
             onOpenCreateModal={() => setIsModalOpen(true)}
           />
-          <VerifiedBuyersSection buyers={buyers} loading={buyersLoading} />
-        </main>
-        <Footer />
+        ) : (
+          <div className="pt-8">
+            <ProcurementRatesFeed farmerDistrict={calculatorDistrict} />
+          </div>
+        )}
+        <VerifiedBuyersSection buyers={buyers} loading={buyersLoading} />
+      </main>
+      <Footer />
 
-        <CreateListingModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onListingCreated={handleListingCreated}
-        />
-        <Toaster theme="dark" position="bottom-right" richColors />
-      </div>
-    </LanguageProvider>
+      <CreateListingModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onListingCreated={handleListingCreated}
+      />
+    </div>
   );
 }

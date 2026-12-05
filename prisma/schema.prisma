@@ -7,10 +7,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role {
+enum UserRole {
   FARMER
-  BUYER
+  BUYER_DEALER
   ADMIN
+}
+
+enum BusinessType {
+  MANDI_ARHTIYA
+  MILL_OWNER
+  GOLA_TRADER
+  CORPORATE
 }
 
 enum PriceTrend {
@@ -33,13 +40,24 @@ enum QualityGrade {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  phone     String   @unique
-  role      Role     @default(FARMER)
-  name      String
-  state     String
-  district  String
-  createdAt DateTime @default(now())
+  id               String            @id @default(cuid())
+  name             String
+  phone            String            @unique
+  email            String?           @unique
+  password         String
+  role             UserRole          @default(FARMER)
+  district         String?
+  state            String?           @default("Uttar Pradesh")
+  pincode          String?
+  village          String?
+  address          String?
+  businessName     String?
+  businessType     BusinessType?
+  verified         Boolean           @default(false)
+  listings         CropListing[]
+  procurementRates ProcurementRate[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 }
 
 model Mandi {
@@ -54,11 +72,12 @@ model Mandi {
 }
 
 model Commodity {
-  id          String            @id @default(cuid())
-  name        String            @unique
-  hindiName   String
-  dailyPrices MandiDailyPrice[]
-  predictions PricePrediction[]
+  id               String            @id @default(cuid())
+  name             String            @unique
+  hindiName        String
+  dailyPrices      MandiDailyPrice[]
+  predictions      PricePrediction[]
+  procurementRates ProcurementRate[]
 }
 
 model MandiDailyPrice {
@@ -94,6 +113,7 @@ model PricePrediction {
 
 model CropListing {
   id              String        @id @default(uuid())
+  farmerId        String?
   farmerPhone     String
   farmerName      String
   cropName        String
@@ -101,6 +121,7 @@ model CropListing {
   quantityQuintal Float
   expectedPrice   Float
   quality         QualityGrade  @default(GRADE_A)
+  imageUrl        String?
   harvestDate     DateTime?
   village         String
   district        String
@@ -109,7 +130,25 @@ model CropListing {
   status          ListingStatus @default(AVAILABLE)
   createdAt       DateTime      @default(now())
 
+  farmer          User?         @relation(fields: [farmerId], references: [id], onDelete: SetNull)
+
   @@index([status, cropName, district])
+}
+
+model ProcurementRate {
+  id             String    @id @default(cuid())
+  buyerId        String
+  commodityId    String
+  buyingPrice    Float
+  minQuantityQtl Float
+  paymentTerms   String
+  validUntil     DateTime
+  createdAt      DateTime  @default(now())
+
+  buyer          User      @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  commodity      Commodity @relation(fields: [commodityId], references: [id], onDelete: Cascade)
+
+  @@index([buyerId, commodityId, validUntil])
 }
 
 model BuyerDirectory {

@@ -78,13 +78,27 @@ function formatINR(amount: number) {
   return new Intl.NumberFormat("en-IN").format(Math.round(amount));
 }
 
-export default function MandiTiltCard() {
+export interface MandiTiltCardProps {
+  selectedDistrict?: DistrictOption;
+  onDistrictChange?: (district: DistrictOption) => void;
+}
+
+export default function MandiTiltCard({
+  selectedDistrict,
+  onDistrictChange,
+}: MandiTiltCardProps = {}) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const { lang, t } = useLanguage();
 
   const [selectedCrop, setSelectedCrop] = useState<CropOption>("Wheat");
   const [quantityInput, setQuantityInput] = useState<string>("50");
-  const [userDistrict, setUserDistrict] = useState<DistrictOption>("Varanasi");
+  const [internalDistrict, setInternalDistrict] =
+    useState<DistrictOption>("Varanasi");
+  const userDistrict = selectedDistrict ?? internalDistrict;
+  const setUserDistrict = (dist: DistrictOption) => {
+    setInternalDistrict(dist);
+    onDistrictChange?.(dist);
+  };
   const [dieselPeak, setDieselPeak] = useState<boolean>(false);
   const [data, setData] = useState<CalculateResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);

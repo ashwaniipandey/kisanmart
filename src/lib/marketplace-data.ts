@@ -14,6 +14,7 @@ export interface CropListingDTO {
   quantityQuintal: number;
   expectedPrice: number;
   quality: QualityGradeType;
+  imageUrl: string | null;
   harvestDate: string | null;
   village: string;
   district: string;
@@ -47,6 +48,7 @@ export const SEED_CROP_LISTINGS: CropListingDTO[] = [
     quantityQuintal: 65,
     expectedPrice: 2490,
     quality: "GRADE_A",
+    imageUrl: null,
     harvestDate: "2026-12-02T00:00:00.000Z",
     village: "Chandanpur",
     district: "Varanasi",
@@ -64,6 +66,7 @@ export const SEED_CROP_LISTINGS: CropListingDTO[] = [
     quantityQuintal: 120,
     expectedPrice: 2980,
     quality: "GRADE_A",
+    imageUrl: null,
     harvestDate: "2026-11-29T00:00:00.000Z",
     village: "Sakaldiha",
     district: "Chandauli",
@@ -81,6 +84,7 @@ export const SEED_CROP_LISTINGS: CropListingDTO[] = [
     quantityQuintal: 38,
     expectedPrice: 5750,
     quality: "GRADE_B",
+    imageUrl: null,
     harvestDate: "2026-12-01T00:00:00.000Z",
     village: "Chunar",
     district: "Mirzapur",
@@ -98,6 +102,7 @@ export const SEED_CROP_LISTINGS: CropListingDTO[] = [
     quantityQuintal: 45,
     expectedPrice: 7150,
     quality: "GRADE_A",
+    imageUrl: null,
     harvestDate: "2026-12-03T00:00:00.000Z",
     village: "Saidpur",
     district: "Ghazipur",

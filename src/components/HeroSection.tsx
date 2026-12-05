@@ -4,12 +4,19 @@ import { motion } from "framer-motion";
 import { ArrowRight, Sparkles, ShieldCheck, Gauge, Route } from "lucide-react";
 import MandiTiltCard from "./MandiTiltCard";
 import { useLanguage } from "@/context/LanguageContext";
+import type { SupportedDistrict } from "@/lib/mandi-data";
 
 interface HeroSectionProps {
   onSellCropClick?: () => void;
+  selectedDistrict?: SupportedDistrict;
+  onDistrictChange?: (district: SupportedDistrict) => void;
 }
 
-export default function HeroSection({ onSellCropClick }: HeroSectionProps) {
+export default function HeroSection({
+  onSellCropClick,
+  selectedDistrict,
+  onDistrictChange,
+}: HeroSectionProps) {
   const { t } = useLanguage();
 
   const highlights = [
@@ -91,7 +98,10 @@ export default function HeroSection({ onSellCropClick }: HeroSectionProps) {
 
         {/* Right Column: 3D Mouse-Tracking Tilt Card */}
         <div className="lg:col-span-6">
-          <MandiTiltCard />
+          <MandiTiltCard
+            selectedDistrict={selectedDistrict}
+            onDistrictChange={onDistrictChange}
+          />
         </div>
       </div>
     </section>

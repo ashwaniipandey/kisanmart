@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 :root {
   --background: #020617;
@@ -41,4 +42,54 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(16, 185, 129, 0.45);
+}
+
+/* Dark Leaflet overrides for KisanMart */
+.leaflet-container {
+  background: #020617;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.kisan-leaflet-popup .leaflet-popup-content-wrapper {
+  background: rgba(2, 6, 23, 0.95);
+  color: #f8fafc;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(16, 185, 129, 0.15);
+  backdrop-filter: blur(16px);
+}
+
+.kisan-leaflet-popup .leaflet-popup-tip {
+  background: rgba(2, 6, 23, 0.95);
+  border-right: 1px solid rgba(16, 185, 129, 0.35);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.kisan-leaflet-popup .leaflet-popup-close-button {
+  color: #94a3b8;
+  top: 8px;
+  right: 8px;
+}
+
+.kisan-leaflet-popup .leaflet-popup-close-button:hover {
+  color: #34d399;
+}
+
+@keyframes kisan-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.kisan-pin-pulse {
+  animation: kisan-pulse 2s infinite;
 }

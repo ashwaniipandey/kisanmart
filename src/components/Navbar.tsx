@@ -1,9 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Sprout, Menu, X, Plus, Languages } from "lucide-react";
+import {
+  Sprout,
+  Menu,
+  X,
+  Plus,
+  Languages,
+  LogIn,
+  LogOut,
+  UserCheck,
+} from "lucide-react";
+import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
+import { useAuth } from "@/context/AuthContext";
 
 interface NavbarProps {
   onSellCropClick?: () => void;
@@ -12,13 +24,31 @@ interface NavbarProps {
 export default function Navbar({ onSellCropClick }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { lang, setLang, t } = useLanguage();
+  const { user, loading: authLoading, logout } = useAuth();
 
   const navLinks = [
-    { label: t.nav.liveMandis, href: "#live-mandis" },
-    { label: t.nav.aiForecast, href: "#ai-forecast" },
-    { label: t.nav.marketplace, href: "#marketplace" },
-    { label: t.nav.buyers, href: "#buyers" },
+    { label: t.nav.liveMandis, href: "/#live-mandis" },
+    { label: t.nav.aiForecast, href: "/#ai-forecast" },
+    { label: t.nav.marketplace, href: "/#marketplace" },
+    {
+      label: lang === "hi" ? "10-साल भाव" : "Market Trends",
+      href: "/market-trends",
+    },
   ];
+
+  const handleLogout = async () => {
+    await logout();
+    toast.success(lang === "hi" ? "लॉगआउट सफल रहा" : "Logged out successfully");
+  };
+
+  const roleBadgeLabel =
+    user?.role === "BUYER_DEALER"
+      ? lang === "hi"
+        ? "व्यापारी"
+        : "Buyer"
+      : lang === "hi"
+        ? "किसान"
+        : "Farmer";
 
   return (
     <motion.header
@@ -30,7 +60,7 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
       <nav className="relative rounded-2xl border border-emerald-500/20 bg-slate-950/65 px-4 py-3 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.55),0_0_25px_rgba(16,185,129,0.08)] sm:px-6">
         <div className="flex items-center justify-between gap-3">
           {/* Brand */}
-          <a href="#" className="group flex items-center gap-2.5">
+          <Link href="/" className="group flex items-center gap-2.5">
             <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-400/30 bg-gradient-to-br from-emerald-500/25 to-teal-500/10 shadow-[0_0_16px_rgba(16,185,129,0.3)] transition-transform duration-300 group-hover:scale-105">
               <Sprout className="h-5 w-5 text-emerald-400" />
             </div>
@@ -42,10 +72,10 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
                 {t.brandTagline}
               </span>
             </div>
-          </a>
+          </Link>
 
           {/* Desktop Links */}
-          <div className="hidden items-center gap-6 lg:flex">
+          <div className="hidden items-center gap-5 lg:flex">
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -57,8 +87,8 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
             ))}
           </div>
 
-          {/* Desktop Actions + Language Toggle */}
-          <div className="hidden items-center gap-2.5 md:flex">
+          {/* Desktop Actions + Auth + Language Toggle */}
+          <div className="hidden items-center gap-2 md:flex">
             {/* [English | हिंदी] Toggle */}
             <div
               role="group"
@@ -90,14 +120,54 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={onSellCropClick}
-              className="group inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_28px_rgba(20,184,166,0.6)]"
-            >
-              <Plus className="h-4 w-4" />
-              {t.nav.sellCrop}
-            </button>
+            {!authLoading &&
+              (user ? (
+                <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/40 px-2.5 py-1.5">
+                  <UserCheck className="h-3.5 w-3.5 text-emerald-400" />
+                  <span className="max-w-[110px] truncate text-xs font-semibold text-white">
+                    {user.businessName || user.name}
+                  </span>
+                  <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                    {roleBadgeLabel}
+                  </span>
+                  {user.role === "BUYER_DEALER" && (
+                    <Link
+                      href="/dealer/dashboard"
+                      className="rounded-md border border-teal-500/40 bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-bold text-teal-300 hover:bg-teal-500/30"
+                    >
+                      {lang === "hi" ? "डैशबोर्ड" : "Portal"}
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    aria-label="Logout"
+                    title={lang === "hi" ? "लॉगआउट" : "Logout"}
+                    className="ml-0.5 rounded-lg p-1 text-slate-400 transition-colors hover:bg-rose-500/20 hover:text-rose-300"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/auth"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-emerald-500/40 hover:text-emerald-300"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  लॉगिन / Login
+                </Link>
+              ))}
+
+            {onSellCropClick && (
+              <button
+                type="button"
+                onClick={onSellCropClick}
+                className="group inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_28px_rgba(20,184,166,0.6)]"
+              >
+                <Plus className="h-4 w-4" />
+                {t.nav.sellCrop}
+              </button>
+            )}
           </div>
 
           {/* Mobile Controls */}
@@ -135,17 +205,54 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
                 {link.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onSellCropClick?.();
-              }}
-              className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2.5 text-sm font-semibold text-slate-950"
-            >
-              <Plus className="h-4 w-4" />
-              {t.nav.sellCrop}
-            </button>
+
+            {user ? (
+              <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-950/40 px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <UserCheck className="h-4 w-4 text-emerald-400" />
+                  <span className="text-xs font-semibold text-white">
+                    {user.businessName || user.name}
+                  </span>
+                  <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                    {roleBadgeLabel}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    handleLogout();
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-rose-300"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/auth"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200"
+              >
+                <LogIn className="h-4 w-4" />
+                लॉगिन / Login
+              </Link>
+            )}
+
+            {onSellCropClick && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onSellCropClick();
+                }}
+                className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2.5 text-sm font-semibold text-slate-950"
+              >
+                <Plus className="h-4 w-4" />
+                {t.nav.sellCrop}
+              </button>
+            )}
           </div>
         )}
       </nav>

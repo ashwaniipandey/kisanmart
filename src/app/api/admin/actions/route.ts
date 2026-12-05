@@ -1,0 +1,279 @@
+import { NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+import { getServerSession } from "@/lib/auth";
+import { getFallbackUsers } from "@/lib/auth-fallback";
+import { getFallbackListings } from "@/lib/marketplace-data";
+import { getFallbackProcurementRates } from "@/lib/procurement-data";
+
+async function requireAdmin() {
+  const session = await getServerSession();
+  if (!session || session.role !== "ADMIN") {
+    return null;
+  }
+  return session;
+}
+
+export async function GET() {
+  const session = await requireAdmin();
+  if (!session) {
+    return NextResponse.json(
+      { error: "Forbidden. Admin privileges required." },
+      { status: 403 }
+    );
+  }
+
+  try {
+    const [
+      totalFarmers,
+      dealers,
+      listings,
+      procurementRates,
+    ] = await Promise.all([
+      prisma.user.count({ where: { role: "FARMER" } }),
+      prisma.user.findMany({
+        where: { role: "BUYER_DEALER" },
+        select: {
+          id: true,
+          name: true,
+          businessName: true,
+          businessType: true,
+          phone: true,
+          email: true,
+          district: true,
+          pincode: true,
+          verified: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.cropListing.findMany({
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.procurementRate.findMany({
+        include: {
+          buyer: {
+            select: {
+              id: true,
+              name: true,
+              businessName: true,
+              businessType: true,
+              phone: true,
+              district: true,
+            },
+          },
+          commodity: {
+            select: {
+              id: true,
+              name: true,
+              hindiName: true,
+            },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
+
+    const verifiedTraders = dealers.filter((d) => d.verified).length;
+    const pendingVerifications = dealers.length - verifiedTraders;
+    const activeCropVolumeQtl = listings.reduce(
+      (sum, l) => sum + l.quantityQuintal,
+      0
+    );
+    const activeProcurementVolumeQtl = procurementRates.reduce(
+      (sum, r) => sum + r.minQuantityQtl,
+      0
+    );
+
+    return NextResponse.json({
+      source: "database",
+      stats: {
+        totalFarmers,
+        registeredTraders: dealers.length,
+        verifiedTraders,
+        pendingVerifications,
+        totalListedCrops: listings.length,
+        activeCropVolumeQtl: Math.round(activeCropVolumeQtl),
+        activeProcurementVolumeQtl: Math.round(activeProcurementVolumeQtl),
+      },
+      dealers,
+      listings: listings.map((l) => ({
+        ...l,
+        harvestDate: l.harvestDate ? l.harvestDate.toISOString() : null,
+        createdAt: l.createdAt.toISOString(),
+      })),
+      procurementRates: procurementRates.map((r) => ({
+        ...r,
+        validUntil: r.validUntil.toISOString(),
+        createdAt: r.createdAt.toISOString(),
+      })),
+    });
+  } catch {
+    const users = getFallbackUsers();
+    const farmers = users.filter((u) => u.role === "FARMER");
+    const dealers = users.filter((u) => u.role === "BUYER_DEALER");
+    const listings = getFallbackListings();
+    const procurementRates = getFallbackProcurementRates();
+
+    const verifiedTraders = dealers.filter((d) => d.verified).length;
+    const pendingVerifications = dealers.length - verifiedTraders;
+
+    return NextResponse.json({
+      source: "fallback",
+      stats: {
+        totalFarmers: farmers.length,
+        registeredTraders: dealers.length,
+        verifiedTraders,
+        pendingVerifications,
+        totalListedCrops: listings.length,
+        activeCropVolumeQtl: Math.round(
+          listings.reduce((sum, l) => sum + l.quantityQuintal, 0)
+        ),
+        activeProcurementVolumeQtl: Math.round(
+          procurementRates.reduce((sum, r) => sum + r.minQuantityQtl, 0)
+        ),
+      },
+      dealers: dealers.map((d) => ({
+        id: d.id,
+        name: d.name,
+        businessName: d.businessName,
+        businessType: d.businessType,
+        phone: d.phone,
+        email: d.email,
+        district: d.district,
+        pincode: d.pincode,
+        verified: d.verified,
+      })),
+      listings,
+      procurementRates,
+    });
+  }
+}
+
+export async function PATCH(request: Request) {
+  const session = await requireAdmin();
+  if (!session) {
+    return NextResponse.json(
+      { error: "Forbidden. Admin privileges required." },
+      { status: 403 }
+    );
+  }
+
+  try {
+    const body = await request.json();
+    const dealerId = typeof body.dealerId === "string" ? body.dealerId.trim() : "";
+    const verified = Boolean(body.verified);
+
+    if (!dealerId) {
+      return NextResponse.json(
+        { error: "dealerId is required." },
+        { status: 400 }
+      );
+    }
+
+    try {
+      const updated = await prisma.user.update({
+        where: { id: dealerId },
+        data: { verified },
+        select: {
+          id: true,
+          name: true,
+          businessName: true,
+          verified: true,
+        },
+      });
+      return NextResponse.json({ source: "database", dealer: updated });
+    } catch {
+      const target = getFallbackUsers().find(
+        (u) => u.id === dealerId && u.role === "BUYER_DEALER"
+      );
+      if (!target) {
+        return NextResponse.json(
+          { error: "Dealer not found." },
+          { status: 404 }
+        );
+      }
+      target.verified = verified;
+      return NextResponse.json({
+        source: "fallback",
+        dealer: {
+          id: target.id,
+          name: target.name,
+          businessName: target.businessName,
+          verified: target.verified,
+        },
+      });
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid PATCH payload." },
+      { status: 400 }
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  const session = await requireAdmin();
+  if (!session) {
+    return NextResponse.json(
+      { error: "Forbidden. Admin privileges required." },
+      { status: 403 }
+    );
+  }
+
+  try {
+    const { searchParams } = new URL(request.url);
+    let targetType = searchParams.get("type")?.trim() || "";
+    let id = searchParams.get("id")?.trim() || "";
+
+    if (!targetType || !id) {
+      try {
+        const body = await request.json();
+        targetType =
+          typeof body.targetType === "string"
+            ? body.targetType.trim()
+            : targetType;
+        id = typeof body.id === "string" ? body.id.trim() : id;
+      } catch {
+        // Ignore empty body
+      }
+    }
+
+    if (!id || (targetType !== "listing" && targetType !== "procurement")) {
+      return NextResponse.json(
+        { error: "Valid targetType ('listing' | 'procurement') and id are required." },
+        { status: 400 }
+      );
+    }
+
+    try {
+      if (targetType === "listing") {
+        await prisma.cropListing.delete({ where: { id } });
+      } else {
+        await prisma.procurementRate.delete({ where: { id } });
+      }
+      return NextResponse.json({ source: "database", deletedId: id });
+    } catch {
+      if (targetType === "listing") {
+        const list = getFallbackListings();
+        const idx = list.findIndex((item) => item.id === id);
+        if (idx === -1) {
+          return NextResponse.json({ error: "Listing not found." }, { status: 404 });
+        }
+        list.splice(idx, 1);
+      } else {
+        const rates = getFallbackProcurementRates();
+        const idx = rates.findIndex((item) => item.id === id);
+        if (idx === -1) {
+          return NextResponse.json({ error: "Rate not found." }, { status: 404 });
+        }
+        rates.splice(idx, 1);
+      }
+      return NextResponse.json({ source: "fallback", deletedId: id });
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to delete target record." },
+      { status: 400 }
+    );
+  }
+}

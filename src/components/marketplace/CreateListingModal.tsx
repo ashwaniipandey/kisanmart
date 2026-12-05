@@ -13,6 +13,8 @@ import {
   CheckCircle2,
   Loader2,
   Truck,
+  ImagePlus,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
@@ -25,7 +27,7 @@ interface CreateListingModalProps {
   onListingCreated: (listing: CropListingDTO) => void;
 }
 
-const CROPS = ["Wheat", "Paddy", "Mustard", "Pulses"];
+const CROPS = ["Wheat", "Paddy", "Mustard", "Maize", "Pulses"];
 const DISTRICTS = SUPPORTED_DISTRICTS;
 const GRADES: { value: QualityGradeType; label: string; hint: string }[] = [
   { value: "GRADE_A", label: "Grade A", hint: "FAQ / Premium Clean" },
@@ -53,7 +55,32 @@ export default function CreateListingModal({
   const [district, setDistrict] = useState("Varanasi");
 
   const [submitting, setSubmitting] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const handleFileSelect = (file: File | null) => {
+    if (!file) return;
+    if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Please select a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image size must be under 5MB.");
+      return;
+    }
+    setError(null);
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const removeImage = () => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    setImageFile(null);
+    setImagePreview(null);
+  };
 
   const resetAndClose = () => {
     setError(null);
@@ -87,6 +114,31 @@ export default function CreateListingModal({
     setError(null);
 
     try {
+      let uploadedImageUrl: string | null = null;
+
+      if (imageFile) {
+        const uploadToastId = toast.loading("Uploading crop photo...");
+        const formData = new FormData();
+        formData.append("file", imageFile);
+
+        const uploadRes = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const uploadJson = await uploadRes.json();
+
+        if (!uploadRes.ok) {
+          toast.error(uploadJson.error || "Image upload failed.", {
+            id: uploadToastId,
+          });
+          setError(uploadJson.error || "Image upload failed.");
+          return;
+        }
+
+        uploadedImageUrl = uploadJson.url as string;
+        toast.success("Crop photo uploaded!", { id: uploadToastId });
+      }
+
       const res = await fetch("/api/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -96,6 +148,7 @@ export default function CreateListingModal({
           quantityQuintal: Number(quantityQuintal),
           expectedPrice: Number(expectedPrice),
           quality,
+          imageUrl: uploadedImageUrl,
           pickupAvailable,
           farmerName: farmerName.trim(),
           farmerPhone: farmerPhone.trim(),
@@ -116,6 +169,7 @@ export default function CreateListingModal({
       setFarmerPhone("");
       setVillage("");
       setVariety("");
+      removeImage();
       setStep(1);
       onClose();
     } catch {
@@ -294,6 +348,64 @@ export default function CreateListingModal({
                         </button>
                       ))}
                     </div>
+                  </div>
+
+                  {/* Crop Image Drag & Drop / File Selector */}
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                      Crop Photo (Optional, max 5MB)
+                    </label>
+                    {imagePreview ? (
+                      <div className="relative overflow-hidden rounded-2xl border border-emerald-500/40 bg-slate-900">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imagePreview}
+                          alt="Crop preview"
+                          className="h-32 w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={removeImage}
+                          aria-label="Remove image"
+                          className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-xl border border-rose-500/50 bg-slate-950/85 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500 hover:text-white"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <label
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setDragOver(true);
+                        }}
+                        onDragLeave={() => setDragOver(false)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setDragOver(false);
+                          const dropped = e.dataTransfer.files?.[0] ?? null;
+                          handleFileSelect(dropped);
+                        }}
+                        className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-4 text-center transition-colors ${
+                          dragOver
+                            ? "border-emerald-400 bg-emerald-500/10"
+                            : "border-slate-700 bg-slate-900/60 hover:border-emerald-500/50"
+                        }`}
+                      >
+                        <ImagePlus className="h-5 w-5 text-emerald-400" />
+                        <span className="mt-1.5 text-xs font-medium text-slate-300">
+                          Click or drag & drop grain photo (JPG, PNG, WebP)
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="hidden"
+                          onChange={(e) =>
+                            handleFileSelect(e.target.files?.[0] ?? null)
+                          }
+                        />
+                      </label>
+                    )}
                   </div>
 
                   {/* Farm Pickup Toggle */}
