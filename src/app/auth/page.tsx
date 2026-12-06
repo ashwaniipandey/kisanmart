@@ -25,7 +25,8 @@ import Navbar from "@/components/Navbar";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import type { BusinessTypeValue } from "@/lib/auth";
-import { lookupPincode, reverseGeocode } from "@/lib/pincode-service";
+import { lookupIndianPincode } from "@/lib/pincode-lookup";
+import { reverseGeocode } from "@/lib/pincode-service";
 
 type AuthRoleTab = "FARMER" | "BUYER_DEALER";
 type AuthMode = "login" | "register";
@@ -54,10 +55,10 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // Pan-India smart address fields
+  // Pan-India smart address fields (initialized empty, never hardcoded)
   const [pincode, setPincode] = useState("");
-  const [district, setDistrict] = useState("Varanasi");
-  const [stateName, setStateName] = useState("Uttar Pradesh");
+  const [district, setDistrict] = useState("");
+  const [stateName, setStateName] = useState("");
   const [postOffices, setPostOffices] = useState<string[]>([]);
   const [village, setVillage] = useState("");
   const [lookingUpPin, setLookingUpPin] = useState(false);
@@ -93,19 +94,24 @@ export default function AuthPage() {
   useEffect(() => {
     const cleaned = pincode.replace(/\D/g, "");
     if (cleaned.length !== 6) {
+      setPostOffices([]);
       return;
     }
 
     let cancelled = false;
     setLookingUpPin(true);
-    lookupPincode(cleaned)
+    lookupIndianPincode(cleaned)
       .then((res) => {
-        if (cancelled || !res) return;
-        setStateName(res.state);
-        setDistrict(res.district);
-        setPostOffices(res.postOffices);
-        if (res.postOffices.length > 0) {
-          setVillage(res.postOffices[0]);
+        if (cancelled) return;
+        if (res) {
+          setStateName(res.state);
+          setDistrict(res.district);
+          setPostOffices(res.postOffices);
+          if (res.postOffices.length > 0) {
+            setVillage(res.postOffices[0]);
+          }
+        } else {
+          setPostOffices([]);
         }
       })
       .finally(() => {
@@ -144,7 +150,7 @@ export default function AuthPage() {
 
       if (rev.postcode && rev.postcode.length === 6) {
         setPincode(rev.postcode);
-        const postal = await lookupPincode(rev.postcode);
+        const postal = await lookupIndianPincode(rev.postcode);
         if (postal) {
           setStateName(postal.state);
           setDistrict(postal.district);
@@ -739,9 +745,13 @@ export default function AuthPage() {
                         </label>
                         <input
                           type="text"
-                          readOnly
+                          required
+                          placeholder={
+                            isHi ? "उदा. रोहतास" : "e.g. Rohtas"
+                          }
                           value={district}
-                          className="w-full cursor-not-allowed rounded-xl border border-[#E8E2D5] bg-[#F3EFE6] px-3 py-2 text-xs font-semibold text-[#1C271E] outline-none"
+                          onChange={(e) => setDistrict(e.target.value)}
+                          className="w-full rounded-xl border border-[#E8E2D5] bg-white px-3 py-2 text-xs font-semibold text-[#1C271E] outline-none transition-all focus:border-[#4D7055]"
                         />
                       </div>
 
@@ -751,9 +761,13 @@ export default function AuthPage() {
                         </label>
                         <input
                           type="text"
-                          readOnly
+                          required
+                          placeholder={
+                            isHi ? "उदा. बिहार" : "e.g. Bihar"
+                          }
                           value={stateName}
-                          className="w-full cursor-not-allowed rounded-xl border border-[#E8E2D5] bg-[#F3EFE6] px-3 py-2 text-xs font-semibold text-[#1C271E] outline-none"
+                          onChange={(e) => setStateName(e.target.value)}
+                          className="w-full rounded-xl border border-[#E8E2D5] bg-white px-3 py-2 text-xs font-semibold text-[#1C271E] outline-none transition-all focus:border-[#4D7055]"
                         />
                       </div>
                     </div>

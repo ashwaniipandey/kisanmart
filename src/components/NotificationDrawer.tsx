@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -10,9 +11,11 @@ import {
   ArrowUpRight,
   Handshake,
   Landmark,
+  LogIn,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
+import { useAuth } from "@/context/AuthContext";
 
 export type NotificationCategory = "deal" | "scheme";
 
@@ -114,15 +117,21 @@ export default function NotificationDrawer({
 }: NotificationDrawerProps) {
   const router = useRouter();
   const { lang } = useLanguage();
+  const { user } = useAuth();
   const isHi = lang === "hi";
   const [activeTab, setActiveTab] = useState<DrawerTab>("all");
 
   const filtered = useMemo(() => {
+    if (!user) {
+      return activeTab === "scheme"
+        ? notifications.filter((n) => n.category === "scheme")
+        : [];
+    }
     if (activeTab === "all") return notifications;
     return notifications.filter((n) => n.category === activeTab);
-  }, [notifications, activeTab]);
+  }, [notifications, activeTab, user]);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const unreadCount = user ? notifications.filter((n) => !n.read).length : 0;
 
   const handleActionClick = (item: NotificationItem) => {
     onMarkRead(item.id);
@@ -174,13 +183,17 @@ export default function NotificationDrawer({
                     {isHi ? "सूचना केंद्र" : "Notification Center"}
                   </h2>
                   <p className="text-[11px] text-[#5C665D] dark:text-[#94A398]">
-                    {unreadCount > 0
+                    {!user
                       ? isHi
-                        ? `${unreadCount} अपठित सूचनाएं`
-                        : `${unreadCount} unread updates`
-                      : isHi
-                        ? "सभी सूचनाएं पढ़ी जा चुकी हैं"
-                        : "All caught up"}
+                        ? "सौदे की सूचनाओं के लिए साइन इन करें"
+                        : "Sign in required for deal alerts"
+                      : unreadCount > 0
+                        ? isHi
+                          ? `${unreadCount} अपठित सूचनाएं`
+                          : `${unreadCount} unread updates`
+                        : isHi
+                          ? "सभी सूचनाएं पढ़ी जा चुकी हैं"
+                          : "All caught up"}
                   </p>
                 </div>
               </div>
@@ -248,7 +261,29 @@ export default function NotificationDrawer({
 
             {/* Notification List */}
             <div className="custom-scrollbar flex-1 space-y-3 overflow-y-auto p-4">
-              {filtered.length === 0 ? (
+              {!user && activeTab !== "scheme" ? (
+                <div className="flex flex-col items-center rounded-2xl border border-[#E8E2D5] bg-white p-7 text-center shadow-sm dark:border-[#1C2C20] dark:bg-[#0C150F]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1EC] text-lg dark:bg-[#121F16]">
+                    🔐
+                  </div>
+                  <h3 className="font-editorial mt-4 text-base font-bold text-[#1C271E] dark:text-[#F1F5F2]">
+                    {isHi ? "🔐 साइन इन आवश्यक है" : "🔐 Sign In Required"}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#5C665D] dark:text-[#94A398]">
+                    {isHi
+                      ? "किसने आपकी फसल देखी, लाइव काउंटर बोली और व्यक्तिगत मंडी अलर्ट देखने के लिए अपने किसान या व्यापारी खाते में साइन इन करें।"
+                      : "Sign in to your farmer or trader account to track who viewed your crop lots, view live counter bids, and receive personalized mandi alerts."}
+                  </p>
+                  <Link
+                    href="/auth"
+                    onClick={onClose}
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#4D7055] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#3E5C46] dark:bg-[#10B981] dark:text-[#052014] dark:hover:bg-[#34D399]"
+                  >
+                    <LogIn className="h-3.5 w-3.5" />
+                    {isHi ? "साइन इन करें" : "Sign In"}
+                  </Link>
+                </div>
+              ) : filtered.length === 0 ? (
                 <div className="rounded-2xl border border-[#E8E2D5] bg-white p-8 text-center text-xs text-[#5C665D] dark:border-[#1C2C20] dark:bg-[#0C150F] dark:text-[#94A398]">
                   {isHi
                     ? "इस श्रेणी में कोई सूचना नहीं है।"

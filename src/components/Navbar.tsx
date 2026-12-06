@@ -44,10 +44,10 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
   const [notifications, setNotifications] = useState<NotificationItem[]>(
     INITIAL_NOTIFICATIONS
   );
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const { user, loading: authLoading, logout } = useAuth();
+  const unreadCount = user ? notifications.filter((n) => !n.read).length : 0;
   const pathname = usePathname();
   const { lang, setLang, t } = useLanguage();
-  const { user, loading: authLoading, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [activeNav, setActiveNav] = useState<NavSectionId>(
     pathname === "/market-trends" ? "market-trends" : "live-mandis"
