@@ -16,11 +16,17 @@ import {
   Sun,
   Moon,
   Leaf,
+  Bell,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import LiveMarketTicker from "@/components/LiveMarketTicker";
+import NotificationDrawer, {
+  INITIAL_NOTIFICATIONS,
+  type NotificationItem,
+} from "@/components/NotificationDrawer";
 
 interface NavbarProps {
   onSellCropClick?: () => void;
@@ -34,6 +40,11 @@ type NavSectionId =
 
 export default function Navbar({ onSellCropClick }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(
+    INITIAL_NOTIFICATIONS
+  );
+  const unreadCount = notifications.filter((n) => !n.read).length;
   const pathname = usePathname();
   const { lang, setLang, t } = useLanguage();
   const { user, loading: authLoading, logout } = useAuth();
@@ -188,13 +199,15 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
         : "Farmer";
 
   return (
-    <motion.header
-      initial={{ y: -16, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed top-0 right-0 left-0 z-50 border-b border-[#E8E2D5] bg-[#FBF9F4]/90 backdrop-blur-md transition-colors duration-300 dark:border-[#1C2C20] dark:bg-[#080E0A]/90"
-    >
-      <nav className="mx-auto flex w-full max-w-[1536px] items-center justify-between gap-4 px-6 py-3.5 lg:px-12">
+    <>
+      <motion.header
+        initial={{ y: -16, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        className="fixed top-0 right-0 left-0 z-50 border-b border-[#E8E2D5] bg-[#FBF9F4]/90 backdrop-blur-md transition-colors duration-300 dark:border-[#1C2C20] dark:bg-[#080E0A]/90"
+      >
+        <LiveMarketTicker />
+        <nav className="mx-auto flex w-full max-w-[1536px] items-center justify-between gap-4 px-6 py-3.5 lg:px-12">
         {/* Brand */}
         <Link href="/" className="group flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E8E2D5] bg-[#EAF1EC] text-[#4D7055] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
@@ -233,6 +246,22 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
 
         {/* Desktop Controls */}
         <div className="hidden items-center gap-2.5 md:flex">
+          {/* Notification Bell */}
+          <button
+            type="button"
+            onClick={() => setNotifOpen(true)}
+            aria-label={lang === "hi" ? "सूचनाएं" : "Open Notifications"}
+            className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-[#E8E2D5] bg-[#F5F1E8] text-[#1C271E] shadow-sm transition-all duration-300 hover:scale-105 hover:border-[#4D7055] active:scale-95 dark:border-[#1C2C20] dark:bg-[#131E17] dark:text-[#F1F5F2] dark:hover:border-[#34D399]"
+          >
+            <Bell className="h-4 w-4 text-[#4D7055] dark:text-[#34D399]" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C08436] px-1 text-[10px] font-bold text-white shadow-sm">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#C08436] opacity-50" />
+                <span className="relative">{unreadCount}</span>
+              </span>
+            )}
+          </button>
+
           {/* 3D Animated Theme Toggle */}
           <button
             type="button"
@@ -291,13 +320,23 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
           {!authLoading &&
             (user ? (
               <div className="inline-flex items-center gap-2 rounded-xl border border-[#E8E2D5] bg-white px-3 py-1.5 shadow-sm">
-                <UserCheck className="h-3.5 w-3.5 text-[#4D7055]" />
-                <span className="max-w-[110px] truncate text-xs font-semibold text-[#1C271E]">
-                  {user.businessName || user.name}
-                </span>
-                <span className="rounded-md bg-[#EAF1EC] px-1.5 py-0.5 text-[10px] font-bold text-[#2D5A3A]">
-                  {roleBadgeLabel}
-                </span>
+                <Link
+                  href="/profile"
+                  className="inline-flex items-center gap-2 rounded-lg transition-opacity hover:opacity-80"
+                  title={lang === "hi" ? "प्रोफ़ाइल खोलें" : "Open Profile Hub"}
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EAF1EC] text-[10px] font-bold text-[#2D5A3A]">
+                    {(user.businessName || user.name || "KM")
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </span>
+                  <span className="max-w-[110px] truncate text-xs font-semibold text-[#1C271E]">
+                    {user.businessName || user.name}
+                  </span>
+                  <span className="rounded-md bg-[#EAF1EC] px-1.5 py-0.5 text-[10px] font-bold text-[#2D5A3A]">
+                    {roleBadgeLabel}
+                  </span>
+                </Link>
                 {user.role === "BUYER_DEALER" && (
                   <Link
                     href="/dealer/dashboard"
@@ -340,6 +379,20 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
 
         {/* Mobile Controls */}
         <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={() => setNotifOpen(true)}
+            aria-label={lang === "hi" ? "सूचनाएं" : "Open Notifications"}
+            className="relative flex h-9 w-9 items-center justify-center rounded-2xl border border-[#E8E2D5] bg-[#F5F1E8] text-[#1C271E] shadow-sm transition-all duration-300 hover:scale-105 active:scale-95 dark:border-[#1C2C20] dark:bg-[#131E17]"
+          >
+            <Bell className="h-4 w-4 text-[#4D7055] dark:text-[#34D399]" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C08436] px-1 text-[10px] font-bold text-white">
+                {unreadCount}
+              </span>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={toggleTheme}
@@ -399,7 +452,11 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
 
             {user ? (
               <div className="mt-1 flex items-center justify-between rounded-xl border border-[#E8E2D5] bg-white px-3 py-2.5">
-                <div className="flex items-center gap-2">
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2"
+                >
                   <UserCheck className="h-4 w-4 text-[#4D7055]" />
                   <span className="text-xs font-semibold text-[#1C271E]">
                     {user.businessName || user.name}
@@ -407,7 +464,7 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
                   <span className="rounded bg-[#EAF1EC] px-1.5 py-0.5 text-[10px] font-bold text-[#2D5A3A]">
                     {roleBadgeLabel}
                   </span>
-                </div>
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -447,6 +504,24 @@ export default function Navbar({ onSellCropClick }: NavbarProps) {
           </div>
         </div>
       )}
-    </motion.header>
+      </motion.header>
+
+      <NotificationDrawer
+        isOpen={notifOpen}
+        onClose={() => setNotifOpen(false)}
+        notifications={notifications}
+        onMarkAllRead={() =>
+          setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+        }
+        onMarkRead={(id) =>
+          setNotifications((prev) =>
+            prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+          )
+        }
+        onDismiss={(id) =>
+          setNotifications((prev) => prev.filter((n) => n.id !== id))
+        }
+      />
+    </>
   );
 }

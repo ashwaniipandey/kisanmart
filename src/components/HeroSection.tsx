@@ -29,7 +29,7 @@ export default function HeroSection({
   ];
 
   return (
-    <section className="animate-landing relative z-10 mx-auto grid w-full max-w-[1536px] grid-cols-1 items-center gap-12 px-6 pt-28 pb-12 lg:grid-cols-12 lg:px-12 lg:pt-32 lg:pb-20">
+    <section className="animate-landing relative z-10 mx-auto grid w-full max-w-[1536px] grid-cols-1 items-center gap-12 px-6 pt-36 pb-12 lg:grid-cols-12 lg:px-12 lg:pt-40 lg:pb-20">
       {/* Left Side (7 Cols) */}
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.99 }}

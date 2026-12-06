@@ -348,3 +348,16 @@ html.dark .kisan-leaflet-popup .leaflet-popup-tip {
 .animate-landing {
   animation: smoothLanding 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+@keyframes kisan-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.kisan-ticker-track {
+  animation: kisan-marquee 42s linear infinite;
+}

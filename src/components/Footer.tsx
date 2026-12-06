@@ -121,8 +121,10 @@ export default function Footer() {
                   {isHi ? "थोक कॉर्पोरेट सूचकांक" : "B2B Corporate Index"}
                 </Link>
               </li>
-              <li className="text-[#7D887E]">
-                {isHi ? "गोपनीय एडमिन कंसोल" : "Restricted Admin Access"}
+              <li>
+                <Link href="/profile" className="hover:text-[#4D7055]">
+                  {isHi ? "प्रोफ़ाइल और व्यापार खाता" : "Profile & Trade Hub"}
+                </Link>
               </li>
             </ul>
           </div>
@@ -161,7 +163,7 @@ export default function Footer() {
           </p>
           <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF1EC] px-2.5 py-1 text-[11px] font-semibold text-[#2D5A3A]">
             <ShieldCheck className="h-3.5 w-3.5" />
-            {isHi ? "सत्यापित सुरक्षित नेटवर्क" : "Server-Enforced RBAC"}
+            {isHi ? "सत्यापित कृषि नेटवर्क" : "Verified Buyer Network"}
           </span>
         </div>
       </div>
