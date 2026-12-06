@@ -198,6 +198,8 @@ export default function AdminConsoleClient({
     })
   );
   const [rateDrafts, setRateDrafts] = useState<Record<string, string>>({});
+  const [syncingAgmarknet, setSyncingAgmarknet] = useState(false);
+  const [agmarknetSyncedAt, setAgmarknetSyncedAt] = useState<string | null>(null);
 
   // Tab 4: Logistics & Freight Engine Configurator state
   const [baseRatePerQtlKm, setBaseRatePerQtlKm] = useState<string>("0.32");
@@ -416,6 +418,82 @@ export default function AdminConsoleClient({
     );
   };
 
+  const handleSyncGovtAgmarknet = async () => {
+    setSyncingAgmarknet(true);
+    try {
+      const response = await fetch("/api/mandi-rates/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const data = (await response.json()) as {
+        success?: boolean;
+        count?: number;
+        source?: string;
+        syncedAt?: string;
+        rates?: Array<{
+          state: string;
+          district: string;
+          mandi: string;
+          commodity: string;
+          min_price: number;
+          max_price: number;
+          modal_price: number;
+        }>;
+        error?: string;
+      };
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Sync failed");
+      }
+
+      if (Array.isArray(data.rates) && data.rates.length > 0) {
+        setMandiRates((prev) => {
+          const merged = new Map<string, MandiRateEntry>();
+          for (const item of prev) {
+            merged.set(item.key, item);
+          }
+          for (const rec of data.rates ?? []) {
+            const key = `${rec.mandi}::${rec.commodity}`;
+            merged.set(key, {
+              key,
+              mandiName: rec.mandi,
+              district: rec.district,
+              state: rec.state,
+              commodityName: rec.commodity,
+              modalPrice: Math.round(rec.modal_price),
+              minPrice: Math.round(rec.min_price),
+              maxPrice: Math.round(rec.max_price),
+            });
+          }
+          return Array.from(merged.values());
+        });
+      }
+
+      if (data.syncedAt) {
+        setAgmarknetSyncedAt(
+          new Date(data.syncedAt).toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        );
+      }
+
+      toast.success(
+        "Government Mandi Rates successfully synced from Agmarknet API"
+      );
+      appendAuditLog(
+        "Synced Govt Agmarknet Rates",
+        `${data.count ?? 0} APMC rates • data.gov.in (${data.source ?? "GOVT_AGMARKNET"})`,
+        "success"
+      );
+    } catch {
+      toast.error("Failed to sync Government Agmarknet mandi rates.");
+    } finally {
+      setSyncingAgmarknet(false);
+    }
+  };
+
   const filteredMandiRates = useMemo(() => {
     const sorted = [...mandiRates].sort((a, b) => {
       const aBench = KEY_BENCHMARK_MANDIS.includes(a.mandiName) ? 0 : 1;
@@ -423,7 +501,9 @@ export default function AdminConsoleClient({
       return aBench - bBench;
     });
     if (rateCommodityFilter === "All") return sorted;
-    return sorted.filter((r) => r.commodityName === rateCommodityFilter);
+    return sorted.filter((r) =>
+      r.commodityName.toLowerCase().includes(rateCommodityFilter.toLowerCase())
+    );
   }, [mandiRates, rateCommodityFilter]);
 
   // Tab 4 Actions
@@ -955,29 +1035,57 @@ export default function AdminConsoleClient({
             /* TAB 3: National APMC Mandi Rates Manager */
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E8E2D5] bg-white p-4 shadow-sm dark:border-[#1C2C20] dark:bg-[#0C150F]">
-                <div>
-                  <h2 className="text-sm font-bold text-[#1C271E] dark:text-[#F1F5F2]">
-                    National APMC Benchmark Price Overrides
-                  </h2>
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-sm font-bold text-[#1C271E] dark:text-[#F1F5F2]">
+                      National APMC Benchmark Price Overrides
+                    </h2>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-[#1C3827] dark:bg-[#0D2116] dark:text-[#34D399]">
+                      <span aria-hidden="true">🟢</span>
+                      <span>Data Source: data.gov.in (Official APMC Feed)</span>
+                      {agmarknetSyncedAt ? (
+                        <span className="text-[10px] opacity-80">
+                          • Synced {agmarknetSyncedAt}
+                        </span>
+                      ) : null}
+                    </span>
+                  </div>
                   <p className="text-xs text-[#5C665D] dark:text-[#94A398]">
                     Adjust modal rates across Khanna, Azadpur, Lasalgaon, Indore, Varanasi, Guntur, and regional mandis.
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {["All", "Wheat", "Paddy", "Mustard"].map((crop) => (
-                    <button
-                      key={crop}
-                      type="button"
-                      onClick={() => setRateCommodityFilter(crop)}
-                      className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-                        rateCommodityFilter === crop
-                          ? "bg-[#4D7055] text-white dark:bg-[#10B981] dark:text-[#052014]"
-                          : "border border-[#E8E2D5] bg-[#F5F1E8] text-[#5C665D] dark:border-[#1C2C20] dark:bg-[#121F17] dark:text-[#94A398]"
-                      }`}
-                    >
-                      {crop}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSyncGovtAgmarknet}
+                    disabled={syncingAgmarknet}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#4D7055] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#3E5C46] disabled:cursor-not-allowed disabled:opacity-70 dark:bg-[#10B981] dark:text-[#052014] dark:hover:bg-[#34D399]"
+                  >
+                    {syncingAgmarknet ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>Syncing Agmarknet...</span>
+                      </>
+                    ) : (
+                      <span>⚡ Sync Govt Agmarknet Rates</span>
+                    )}
+                  </button>
+                  <div className="flex flex-wrap gap-1.5">
+                    {["All", "Wheat", "Paddy", "Mustard"].map((crop) => (
+                      <button
+                        key={crop}
+                        type="button"
+                        onClick={() => setRateCommodityFilter(crop)}
+                        className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          rateCommodityFilter === crop
+                            ? "bg-[#4D7055] text-white dark:bg-[#10B981] dark:text-[#052014]"
+                            : "border border-[#E8E2D5] bg-[#F5F1E8] text-[#5C665D] dark:border-[#1C2C20] dark:bg-[#121F17] dark:text-[#94A398]"
+                        }`}
+                      >
+                        {crop}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
