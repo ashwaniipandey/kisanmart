@@ -28,6 +28,14 @@ export const metadata: Metadata = {
   description:
     "Sell Smarter. Compare Mandis. Maximize Pocket Profit. Real-time mandi price comparison with transport cost deduction for Indian farmers.",
   manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/icon.png", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: ["/favicon.ico"],
+    apple: [{ url: "/apple-icon.png", type: "image/png" }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
