@@ -227,6 +227,12 @@ export default function AuthPage() {
           setError(json.error || (isHi ? "लॉगिन विफल रहा।" : "Login failed."));
           return;
         }
+        if (json.redirect === "/admin" || json.role === "ADMIN") {
+          toast.success(isHi ? "सत्र सत्यापित हो गया!" : "Session verified.");
+          router.push(json.redirect || "/admin");
+          router.refresh();
+          return;
+        }
         setUser(json.user);
         toast.success(
           isHi

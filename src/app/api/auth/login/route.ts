@@ -9,6 +9,11 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { findFallbackUserByIdentifier, toSafeUser } from "@/lib/auth-fallback";
+import {
+  ADMIN_COOKIE_NAME,
+  ADMIN_SESSION_MAX_AGE,
+  createAdminToken,
+} from "@/lib/admin-auth";
 
 export async function POST(request: Request) {
   try {
@@ -28,6 +33,30 @@ export async function POST(request: Request) {
         { error: "Phone/email and password are required." },
         { status: 400 }
       );
+    }
+
+    // Stealth Admin Detection backed by .env credentials
+    const adminEmail = process.env.ADMIN_EMAIL?.trim();
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    if (
+      adminEmail &&
+      adminPassword &&
+      identifier.toLowerCase() === adminEmail.toLowerCase() &&
+      password === adminPassword
+    ) {
+      const adminToken = await createAdminToken(adminEmail);
+      const adminResponse = NextResponse.json(
+        { success: true, redirect: "/admin", role: "ADMIN" },
+        { status: 200 }
+      );
+      adminResponse.cookies.set(ADMIN_COOKIE_NAME, adminToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: ADMIN_SESSION_MAX_AGE,
+      });
+      return adminResponse;
     }
 
     const isEmail = identifier.includes("@");
