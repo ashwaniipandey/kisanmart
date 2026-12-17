@@ -38,23 +38,147 @@ KisanMart connects Indian farmers directly with verified roller flour mills, gol
 | **ML Engine** | Python `3.12`, FastAPI, Uvicorn, `scikit-learn` (`HistGradientBoostingRegressor`), `pandas`, `numpy`, `joblib` |
 | **External APIs** | Government of India Agmarknet (`api.data.gov.in`), India Post Pincode API (`api.postalpincode.in`), Supabase Storage (optional crop photo uploads) |
 
-### System Flow
+---
 
-```text
-  +-----------------------------+          +----------------------------------+
-  |    Next.js 15 App Router    |  Prisma  |   PostgreSQL / Supabase DB       |
-  |  (UI, Auth, Profit Engine,  |<-------->|   (Users, Mandis, Listings,      |
-  |   Stealth Admin Console)    |          |    ProcurementRates, Prices)     |
-  +------+---------------+------+          +----------------------------------+
-         |               |
-         | REST / JSON   | HTTPS (/api/mandi-rates/sync)
-         v               v
-  +--------------+  +------------------------------------+
-  | FastAPI ML   |  | data.gov.in Agmarknet APMC API     |
-  | Microservice |  | + Verified Baseline Rate Fallback  |
-  | (:8000)      |  +------------------------------------+
-  +--------------+
+## System Architecture & Data Flows
+
+### 1. High-Level System Architecture
+
+```mermaid
+flowchart TB
+  subgraph Client["Client & Presentation Layer (Next.js 15.5, TypeScript 5, Tailwind CSS v4)"]
+    UI_Market["Public Marketplace & LiveMarketTicker"]
+    UI_Profile["/profile Role-Based Hub & Annual Trade Ledgers"]
+    UI_Notify["NotificationDrawer & WhatsApp Deal Slip"]
+    UI_Forecast["AIForecastCard & NetProfitCalculator"]
+    UI_Admin["Stealth /admin/login Control Center"]
+  end
+
+  subgraph AppLayer["Application & API Layer (Vercel / Node.js Runtime)"]
+    API_Sync["/api/mandi-rates/sync (GET / POST)"]
+    API_User["/api/user/*, /api/listings, /api/calculate"]
+    API_Forecast["/api/ai-forecast & /api/auth/*"]
+    Guard_Admin["HMAC-SHA256 Admin Guard (kisanmart_admin_token)"]
+  end
+
+  subgraph DataLayer["Database & Persistence Layer"]
+    DB_Prisma["Prisma 6.19 ORM + PostgreSQL (Supabase)"]
+    DB_Cache["Active Mandi Cache & Storage Uploads"]
+  end
+
+  subgraph MLLayer["ML Microservice (ml-engine/)"]
+    ML_FastAPI["FastAPI 0.115 (POST /predict)"]
+    ML_Model["HistGradientBoostingRegressor (mandi_forecast_pipeline.joblib)"]
+  end
+
+  subgraph ExtLayer["External APIs"]
+    EXT_Agmarknet["data.gov.in Agmarknet Feed (9ef84268-d588-465a-a308-a864a43d0070)"]
+    EXT_Post["India Post API (api.postalpincode.in)"]
+    EXT_WA["WhatsApp Deep Link (wa.me)"]
+  end
+
+  UI_Market --> API_User
+  UI_Market --> API_Sync
+  UI_Profile --> API_User
+  UI_Profile --> EXT_Post
+  UI_Notify --> EXT_WA
+  UI_Forecast --> API_Forecast
+  UI_Admin --> Guard_Admin
+  Guard_Admin --> API_Sync
+  Guard_Admin --> DB_Prisma
+
+  API_User --> DB_Prisma
+  API_Sync --> DB_Cache
+  API_Sync --> EXT_Agmarknet
+  API_Forecast --> ML_FastAPI
+  ML_FastAPI --> ML_Model
 ```
+
+### 2. Core Data Flows
+
+#### Live Agmarknet Mandi Rates Sync Flow
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Caller as "Admin Tab 3 / Cron Job"
+  participant SyncRoute as "/api/mandi-rates/sync"
+  participant Service as "agmarknet-service.ts"
+  participant GovAPI as "api.data.gov.in"
+  participant UI as "Admin Table & LiveMarketTicker"
+
+  Caller->>SyncRoute: POST /api/mandi-rates/sync (cookie or x-sync-secret)
+  SyncRoute->>SyncRoute: Verify admin/user session or MANDI_SYNC_SECRET
+  SyncRoute->>Service: fetchLiveMandiRates(state, district, commodity)
+  alt DATA_GOV_IN_API_KEY present and upstream responds
+    Service->>GovAPI: GET /resource/9ef84268-d588-465a-a308-a864a43d0070
+    GovAPI-->>Service: Raw APMC JSON records
+    Service-->>SyncRoute: Normalized rates (source GOVT_AGMARKNET, feedMode LIVE_API)
+  else Missing API key, timeout, or portal maintenance
+    Service-->>SyncRoute: Fallback baseline rates (feedMode VERIFIED_BASELINE)
+  end
+  SyncRoute->>Service: updateActiveMandiCache(rates)
+  SyncRoute-->>Caller: 200 JSON (success, count, source, feedMode, syncedAt, rates)
+  Caller->>UI: Merge rates, append audit log, refresh ticker
+```
+
+#### ML Price Forecasting Flow (Offline Training + Runtime Inference)
+
+```mermaid
+flowchart LR
+  subgraph Offline["Offline Pipeline (ml-engine/)"]
+    Gen["generate_data.py (730 days / 40,880 rows)"] --> Train["train.py (80/20 chronological split)"]
+    Train --> Eval["Holdout Metrics: R2 0.99973, MAE Rs 21.30/Qtl, RMSE Rs 28.74/Qtl, MAPE 0.67%"]
+    Train --> Artifact["models/mandi_forecast_pipeline.joblib"]
+  end
+
+  subgraph Runtime["Runtime Inference"]
+    NextAPI["Next.js /api/ai-forecast (ML_ENGINE_URL / AI_SERVICE_URL)"] --> FastAPI["FastAPI serve.py (POST /predict or /predict-price)"]
+    Artifact --> FastAPI
+    FastAPI --> Out["7 / 15 / 30-day forecast + BULLISH / BEARISH / STABLE + HOLD / SELL_NOW"]
+  end
+```
+
+#### Stealth Admin Auth Flow
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Admin as "Operator"
+  participant LoginPage as "/admin/login (or /auth)"
+  participant LoginAPI as "/api/admin/login"
+  participant Layout as "src/app/admin/(protected)/layout.tsx"
+  participant Console as "AdminConsoleClient"
+
+  Admin->>LoginPage: Enter ADMIN_EMAIL and ADMIN_PASSWORD
+  LoginPage->>LoginAPI: POST credentials
+  LoginAPI->>LoginAPI: Validate env vars and sign HMAC-SHA256 via ADMIN_SESSION_SECRET
+  LoginAPI-->>LoginPage: Set HttpOnly cookie kisanmart_admin_token
+  LoginPage->>Layout: Navigate to /admin (Node.js runtime)
+  Layout->>Layout: verifyAdminToken(cookie) or redirect /admin/login
+  Layout-->>Console: Render 6-KPI Bento Overview and 5 Management Tabs
+```
+
+#### Marketplace, Geolocation & Deal Slip Flow
+
+```mermaid
+flowchart LR
+  PIN["6-digit PIN in /auth or /profile"] --> IndiaPost["api.postalpincode.in + PINCODE_COORDS fallback"]
+  IndiaPost --> Geo["Auto-fill District & State + Haversine mandi ranking"]
+  Geo --> Browse["Browse APMC rates & CropListingFeed lots"]
+  Browse --> WA["1-click WhatsApp Deal Slip (wa.me with Crop, Qtl, Rate & District)"]
+```
+
+### 3. Component Responsibility Summary
+
+| Layer | Technology | Responsibility |
+| :--- | :--- | :--- |
+| **Frontend** | Next.js `15.5.29`, React `19.1.0`, TypeScript `5`, Tailwind CSS `v4` | App Router pages, `LiveMarketTicker`, `NotificationDrawer`, `/profile` hub, net-profit calculator, 3D theme toggle, WhatsApp deal slips |
+| **Auth & Security** | Web Crypto HMAC-SHA256, `jose`, `bcryptjs`, Node.js Server Layouts | Standard farmer/buyer JWT sessions (`JWT_SECRET`), stealth `/admin/login`, `kisanmart_admin_token` cookie validation, `x-sync-secret` guard |
+| **Data & ORM** | Prisma `6.19.3`, PostgreSQL (Supabase) | Relational persistence for users, roles, mandis, commodities, crop listings, procurement rates, and historical/baseline fallbacks |
+| **Live Feed Service** | `src/lib/agmarknet-service.ts`, `/api/mandi-rates/sync` | Parses and normalizes official `data.gov.in` APMC rates, manages active in-memory cache, and serves calibrated fallback rates on outage |
+| **ML Engine** | Python `3.12`, FastAPI `0.115`, `scikit-learn` (`HistGradientBoostingRegressor`), `joblib` | Generates 730-day commodity time-series, trains causal lag/rolling pipeline, and serves recursive multi-day price predictions via `/predict` |
+| **External APIs** | `api.data.gov.in`, `api.postalpincode.in`, Supabase Storage, WhatsApp (`wa.me`) | Official mandi commodity prices, Indian PIN-code district/state geocoding, crop photo storage, and instant buyer-farmer deal handoff |
 
 ---
 
