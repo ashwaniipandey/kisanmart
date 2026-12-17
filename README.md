@@ -11,6 +11,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://kisanmart-steel.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
 [Live Demo](https://kisanmart-steel.vercel.app) · [Local FastAPI Docs](http://127.0.0.1:8000/docs)
 
@@ -391,3 +392,11 @@ Configure these keys in `.env.local` (local development) and in the Vercel Proje
 - **Node.js Admin Auth:** Admin route protection runs strictly on the Node.js server runtime (`src/app/admin/(protected)/layout.tsx`) with no Edge middleware, avoiding Vercel Services Edge runtime conflicts.
 - **Vercel Environment Setup:** Configure `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `JWT_SECRET`, and `DATA_GOV_IN_API_KEY` in the **Vercel Dashboard** before deploying.
 - **Verified Build Output:** Verified with `npx tsc --noEmit` (0 errors) and `npx next build` (`26` prerendered static pages & icons alongside dynamic App Router API routes).
+
+---
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](./LICENSE) file for details.
+
+Copyright © 2026 Ashwani Pandey

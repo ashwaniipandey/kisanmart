@@ -2,6 +2,8 @@
   "name": "kishan-setu",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "author": "Ashwani Pandey",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "prisma generate && next build",
